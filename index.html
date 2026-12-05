@@ -247,7 +247,8 @@ const PROJECTS = {
     stack: 'Python, dbt, PostgreSQL (Supabase), Next.js' },
   lifestyle: { title: 'Safe recommendations with reinforcement learning', repo: 'healthy-lifestyle-rl',
     text: 'A simulated 60-day nutrition, sleep and activity planner. DQN and PPO agents learn adjustments; a safety layer clips anything unsafe. Research simulation, not medical advice.',
-    stack: 'Python, Gymnasium, PyTorch, Stable-Baselines3, Optuna', live: 'https://igargouri10.github.io/healthy-lifestyle-rl/' },
+    stack: 'Python, Gymnasium, PyTorch, Stable-Baselines3, Optuna, ONNX', live: 'https://igargouri10.github.io/healthy-lifestyle-rl/',
+    video: 'walkthroughs/healthy-lifestyle-rl.mp4', poster: 'walkthroughs/healthy-lifestyle-rl.jpg' },
   gradcam: { title: 'Do AI-face detectors generalise?', repo: 'grad-cam-cross-generator-detection',
     text: 'Paper with Reda Assif: two CNN detectors trained on GAN faces, tested on diffusion faces, with Grad-CAM region-consistency analysis.',
     stack: 'Python, TensorFlow, Grad-CAM' },
@@ -265,20 +266,20 @@ const ROLES = {
   analyst: {
     title: 'Data analyst',
     lede: 'I turn messy operational data into dashboards and reports people can trust, and I test the data before anyone sees it.',
-    featuredTitle: 'Data projects', featured: ['kitchen', 'elt', 'potato', 'curriculum'],
-    more: ['youtube', 'lifestyle', 'gradcam', 'dam3a', 'skinshop', 'elmakina'],
+    featuredTitle: 'Data projects', featured: ['kitchen', 'lifestyle', 'elt', 'potato'],
+    more: ['curriculum', 'youtube', 'gradcam', 'dam3a', 'skinshop', 'elmakina'],
   },
   engineer: {
     title: 'Data engineer',
     lede: 'I build data pipelines that stop bad data before it reaches a dashboard.',
-    featuredTitle: 'Pipeline projects', featured: ['kitchen', 'elt', 'youtube', 'potato'],
-    more: ['curriculum', 'lifestyle', 'dam3a', 'skinshop', 'gradcam', 'elmakina'],
+    featuredTitle: 'Pipeline projects', featured: ['kitchen', 'lifestyle', 'elt', 'youtube'],
+    more: ['potato', 'curriculum', 'dam3a', 'skinshop', 'gradcam', 'elmakina'],
   },
   software: {
     title: 'Software engineer',
     lede: 'I build full-stack apps with the security and tests done properly, from checkout flows to real-time games.',
-    featuredTitle: 'Software projects', featured: ['kitchen', 'skinshop', 'dam3a', 'elmakina'],
-    more: ['curriculum', 'lifestyle', 'elt', 'youtube', 'potato', 'gradcam'],
+    featuredTitle: 'Software projects', featured: ['kitchen', 'lifestyle', 'skinshop', 'dam3a'],
+    more: ['elmakina', 'curriculum', 'elt', 'youtube', 'potato', 'gradcam'],
   },
 };
 const roleKey = new URLSearchParams(location.search).get('role');
