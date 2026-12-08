@@ -1,4 +1,4 @@
-// Records a ~50 s captioned walkthrough of the Wardrobe Assistant for the portfolio.
+// Records a ~70 s captioned walkthrough of the Wardrobe Assistant for the portfolio.
 // Usage: node scripts/record-wardrobe.mjs [outDir] [baseUrl] [userDataDir]
 // The live site runs the real on-device models (about 250 MB). Run once with WARM=1 to download and cache them in
 // userDataDir (no video), then run again without WARM so the recording shows no long download.
@@ -12,6 +12,8 @@ const OUT = process.argv[2] ?? "walkthrough-out";
 const BASE = process.argv[3] ?? "https://wardrobe-drawer-assistant.vercel.app";
 const PROFILE = process.argv[4] ?? join(OUT, "profile");
 const WARM = process.env.WARM === "1";
+// ONLY=tryon records just the try-on scene (to splice into an earlier recording; no model download needed).
+const ONLY = process.env.ONLY;
 const SIZE = { width: 1280, height: 720 };
 mkdirSync(OUT, { recursive: true });
 
@@ -95,6 +97,7 @@ if (WARM) {
 await page.goto(BASE + "/privacy", { waitUntil: "load" });
 await page.evaluate(() => new Promise((r) => { const q = indexedDB.deleteDatabase("wardrobe"); q.onsuccess = q.onerror = q.onblocked = () => r(); }));
 
+if (!ONLY) {
 // 1. Wardrobe, example pieces (real photos)
 await page.goto(BASE + "/wardrobe", { waitUntil: "networkidle" });
 await page.getByText(/pieces are an example/).waitFor();
@@ -150,7 +153,39 @@ await page.getByRole("button", { name: "Lock this day" }).first().click();
 await glide(120);
 await wait(2000);
 
-// 5. Add from photos (last: the first piece you add replaces the example wardrobe)
+}
+if (!ONLY || ONLY === "tryon") {
+// 5. Try on: the outfit in 3D, and a jacket layered over another top
+await page.goto(BASE + "/try-on", { waitUntil: "networkidle" });
+const mannequin = page.locator('[role="img"][aria-label^="Mannequin wearing"]').first();
+await mannequin.waitFor({ timeout: 60000 });
+// At 720 px the mannequin sits below the pickers: keep it in view, clear of the caption bar.
+const showMannequin = () => page.getByRole("group", { name: /^Mannequin preview/ })
+  .evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 16, behavior: "smooth" }));
+await showMannequin();
+await wait(1500);
+await cap("Try on: the outfit on a plain 3D mannequin shaped from your measurements.");
+await wait(2500);
+const box = await mannequin.boundingBox();
+const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+await page.mouse.move(cx - 80, cy);
+await page.mouse.down();
+await page.mouse.move(cx + 120, cy, { steps: 40 });
+await page.mouse.up();
+await cap("Drag to turn it. Your own photo sits on the front of each top.");
+await wait(2500);
+await page.getByRole("button", { name: "Front" }).click();
+await page.getByRole("group", { name: "Top" }).getByRole("checkbox", { name: "Burgundy hoodie" }).click({ force: true });
+await showMannequin();
+await wait(1500);
+await cap("Swap any piece from your wardrobe. The jacket stays layered over the hoodie.");
+await wait(4000);
+await cap("Each slot can also show pieces from eBay in your size, before you buy.");
+await wait(3000);
+
+}
+if (!ONLY) {
+// 6. Add from photos (last: the first piece you add replaces the example wardrobe)
 await page.goto(BASE + "/wardrobe", { waitUntil: "networkidle" });
 await page.getByText(/pieces are an example/).waitFor();
 const dlg = await openAddFromPhotos();
@@ -169,9 +204,10 @@ await dlg.waitFor({ state: "detached" });
 await page.getByText("1 piece, saved in this browser.").waitFor();
 await cap("Saved to your wardrobe in this browser.");
 await wait(2500);
-await cap("wardrobe-drawer-assistant.vercel.app · Next.js, TypeScript, on-device ML (transformers.js), eBay Browse API");
+await cap("wardrobe-drawer-assistant.vercel.app · Next.js, TypeScript, on-device ML (transformers.js), three.js, eBay Browse API");
 await wait(3500);
 
+}
 await context.close();
 const file = readdirSync(OUT).find((f) => f.endsWith(".webm"));
 renameSync(join(OUT, file), join(OUT, "raw.webm"));
