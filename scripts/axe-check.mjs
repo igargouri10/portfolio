@@ -24,11 +24,15 @@ export async function run() {
     await page.goto(`${server.url}/`);
     await settle(page, () => /forks into three/.test(document.querySelector('#stage canvas')?.getAttribute('aria-label') || ''));
   }]);
-  cases.push(['/ (list)', async (page) => {
-    await page.addInitScript(() => sessionStorage.setItem('view', 'list'));
+  cases.push(['/ (fallback)', async (page) => {
     await page.goto(`${server.url}/`);
+    await page.locator('nav#roads a.road').first().waitFor({ timeout: 10000 });
+    if (await page.locator('#stage canvas').count()) throw new Error('canvas present in phone fallback');
+  }, { viewport: { width: 390, height: 844 } }]);
+  cases.push(['/data-analyst (phone)', async (page) => {
+    await page.goto(`${server.url}/data-analyst`);
     await settle(page, () => document.readyState === 'complete');
-  }]);
+  }, { viewport: { width: 390, height: 844 } }]);
   for (const r of ROLES) {
     cases.push([`/${r} (desk)`, async (page) => {
       await page.goto(`${server.url}/${r}`);
@@ -48,8 +52,8 @@ export async function run() {
     }]);
   }
   let failed = 0;
-  for (const [name, setup] of cases) {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  for (const [name, setup, opts] of cases) {
+    const ctx = await browser.newContext(opts ?? { viewport: { width: 1280, height: 800 } });
     const page = await ctx.newPage();
     try {
       await setup(page);

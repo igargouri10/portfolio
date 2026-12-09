@@ -21,7 +21,7 @@ My portfolio moved. It is now one site per role, so each resume needs its own li
 
 Keep everything else unchanged. Keep the contact line on two lines.
 
-After exporting, copy the three PDFs to the Desktop with exactly these file names, then run these in the portfolio repo:
+After exporting, copy the three PDFs to the Desktop with exactly these file names, then I will run these myself in the portfolio repo (you don't need to run them):
 
 ```
 scripts/sync-resumes.sh
