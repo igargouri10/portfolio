@@ -174,6 +174,31 @@ export const checks = [
       assert((await page.locator('video').count()) === 0, 'video not disposed');
     });
   }],
+  ['a second pick replaces the first', async (ctx) => {
+    await withPage(ctx, { context: DESK }, async (page, errors) => {
+      const order = ROLE_DATA['data-engineer'].order;
+      await openDesk(page, ctx.url, 'data-engineer');
+      // Focus a top-bar control first: arrow keys must still browse the cases.
+      await page.locator('#view-toggle').focus();
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('Enter');
+      await page.locator('#case-sheet').waitFor({ state: 'visible', timeout: 3000 });
+      assert((await page.locator('#case-sheet h2').innerText()) === PROJECTS[order[0]].title, 'first pick is not the lead case');
+      assert(await page.locator('#stage').isVisible(), 'Enter after → toggled the view instead of picking');
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.press('Enter');
+      const b = PROJECTS[order[1]].title;
+      await page.waitForFunction((t) => document.querySelector('#case-sheet h2')?.textContent === t, b, { timeout: 3000 });
+      await page.waitForTimeout(2000);
+      const l = await label(page);
+      assert(l.includes(`On the screen: ${b}`), `label "${l}" does not name ${b}`);
+      const n = await page.evaluate(() => document.querySelectorAll('video').length);
+      assert(n <= 1, `${n} video elements`);
+      assert(errors.length === 0, `console errors: ${errors.join(' | ')}`);
+    });
+  }],
   ['context loss falls back', async (ctx) => {
     await withPage(ctx, { context: DESK }, async (page) => {
       await openDesk(page, ctx.url, 'data-analyst');
@@ -187,16 +212,17 @@ export const checks = [
   }],
   ['3D assets budget', async (ctx) => {
     await withPage(ctx, { context: DESK }, async (page) => {
-      const sizes = [];
-      page.on('response', async (r) => {
+      const pending = [];
+      page.on('response', (r) => {
         const u = new URL(r.url()).pathname;
         if (/\.mp4$/.test(u)) return;
         if (/^\/vendor\/three|^\/js\/desk|\.(jpe?g|png|webp|ktx2|glb|gltf|hdr)$/.test(u)) {
-          try { sizes.push([u, (await r.body()).length]); } catch {}
+          pending.push(r.body().then((b) => [u, b.length], () => [u, 0]));
         }
       });
       await openDesk(page, ctx.url, 'football-data');
       await page.waitForLoadState('networkidle');
+      const sizes = await Promise.all(pending);
       const total = sizes.reduce((a, [, n]) => a + n, 0);
       console.log(`  3D assets: ${(total / 1e6).toFixed(2)} MB over ${sizes.length} files`);
       assert(sizes.some(([u]) => u.includes('three')), 'three.js not counted');
