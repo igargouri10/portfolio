@@ -115,7 +115,7 @@ export const LINKS = {
   paper: 'https://arxiv.org/abs/2605.20500',
 };
 
-export const STATUS = 'Open to relocation. Available February 2027. F-1 OPT and STEM OPT eligible.';
+export const STATUS = 'Open to relocation. Available February 2027; F-1 OPT, eligible for the 24-month STEM OPT extension.';
 
 export const PAPERS = [
   {

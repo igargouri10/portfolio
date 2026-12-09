@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { PROJECTS, ROLES, LINKS } from '../site/data.mjs';
+import { PROJECTS, ROLES, LINKS, STATUS } from '../site/data.mjs';
 import { PALETTE } from '../site/palette.mjs';
 
 test('every role orders every project exactly once', () => {
@@ -39,4 +39,8 @@ test('links are the spec\'s', () => {
 
 test('monochrome', () => {
   assert.deepEqual(PALETTE, ['#09090A', '#19191C', '#202023', '#4C4C50', '#8A8A8E', '#DCDAD6', '#F2F1EE', '#FFFFFF']);
+});
+
+test('status line is the plan\'s', () => {
+  assert.equal(STATUS, 'Open to relocation. Available February 2027; F-1 OPT, eligible for the 24-month STEM OPT extension.');
 });
