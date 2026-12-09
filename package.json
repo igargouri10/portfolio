@@ -6,7 +6,8 @@
     "test": "node --test tests/",
     "build": "node scripts/build-pages.mjs",
     "vendor": "node scripts/vendor.mjs",
-    "check": "node scripts/check-site.mjs"
+    "check": "node scripts/check-site.mjs",
+    "axe": "node scripts/axe-check.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
