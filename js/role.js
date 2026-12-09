@@ -11,18 +11,16 @@ initTopbar(document);
 let saved = null;
 try { saved = sessionStorage.getItem('view'); } catch {}
 
-let mounted = false;
+let mounting = null;
 async function showDesk() {
   try {
-    if (!mounted) {
-      const { mountDesk } = await import('./desk.js');
-      await mountDesk(stage, role);
-      mounted = true;
-    }
+    mounting ||= import('./desk.js').then(({ mountDesk }) => mountDesk(stage, role));
+    await mounting;
     setView('desk');
   } catch (err) {
+    mounting = null;
     console.warn('Desk view unavailable, keeping the list.', err);
-    setView('list');
+    setView('list', false);
   }
 }
 
