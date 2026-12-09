@@ -15,3 +15,9 @@ for (const w of [400, 600, 700]) {
   copy(`@fontsource/inter/files/inter-latin-${w}-normal.woff2`, `inter/inter-latin-${w}-normal.woff2`);
 }
 copy('@fontsource/inter/LICENSE', 'inter/LICENSE');
+
+// RoundedBoxGeometry addon, re-pointed at the vendored build (no import map needed).
+const addon = path.join(root, 'vendor', 'three-rounded-box.js');
+const src = fs.readFileSync(path.join(root, 'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'), 'utf8');
+fs.writeFileSync(addon, src.replace("from 'three';", "from './three.module.min.js';"));
+console.log('vendor/three-rounded-box.js');

@@ -3,6 +3,7 @@
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './serve.mjs';
+import { PROJECTS, ROLES as ROLE_DATA } from '../site/data.mjs';
 
 const ROLES = ['data-analyst', 'data-engineer', 'football-data'];
 const NO_WEBGL = () => {
@@ -13,6 +14,22 @@ const NO_WEBGL = () => {
 };
 
 function assert(cond, msg) { if (!cond) throw new Error(msg); }
+class Skip extends Error {}
+const DESK = { viewport: { width: 1280, height: 800 } };
+const label = (page) => page.locator('#stage canvas').getAttribute('aria-label');
+
+// Desk checks need WebGL. Without it they print "skip:", unless REQUIRE_WEBGL=1 makes that a FAIL.
+async function needGL(page) {
+  const gl = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'));
+  if (gl) return;
+  if (process.env.REQUIRE_WEBGL === '1') throw new Error('WebGL unavailable (REQUIRE_WEBGL=1)');
+  throw new Skip('no WebGL');
+}
+async function openDesk(page, url, role) {
+  await page.goto(`${url}/${role}`);
+  await needGL(page);
+  await page.waitForFunction(() => /On the screen/.test(document.querySelector('#stage canvas')?.getAttribute('aria-label') || ''), null, { timeout: 8000 });
+}
 function noDesk({ warns, requests }) {
   assert(!requests.some((u) => u.includes('/js/desk.js')), 'desk.js was requested');
   assert(warns.length === 0, `console.warn: ${warns.join(' | ')}`);
@@ -112,15 +129,93 @@ export const checks = [
       }
     });
   }],
+  ['desk mounts with lead case', async (ctx) => {
+    await withPage(ctx, { context: DESK }, async (page, errors) => {
+      for (const role of ROLES) {
+        await openDesk(page, ctx.url, role);
+        const lead = PROJECTS[ROLE_DATA[role].order[0]].title;
+        const l = await label(page);
+        assert(l.includes(lead), `${role}: label "${l}" does not name ${lead}`);
+        assert(await page.locator('#list').isHidden(), `${role}: list still visible`);
+        assert(await page.locator('footer .status').isVisible(), `${role}: status line hidden`);
+      }
+      assert(errors.length === 0, `console errors: ${errors.join(' | ')}`);
+    });
+  }],
+  ['picked case plays or shows play button', async (ctx) => {
+    await withPage(ctx, { context: DESK }, async (page, errors) => {
+      for (const role of ROLES) {
+        await openDesk(page, ctx.url, role);
+        await page.keyboard.press('ArrowRight');
+        await page.keyboard.press('Enter');
+        const sheet = page.locator('#case-sheet');
+        await sheet.waitFor({ state: 'visible', timeout: 3000 });
+        assert(await sheet.getAttribute('aria-live') === 'polite', 'sheet not aria-live');
+        await page.waitForFunction(() => {
+          const v = document.querySelector('video');
+          const play = document.querySelector('#case-sheet .play');
+          return (v && v.currentTime > 0) || (play && !play.hidden && play.offsetParent);
+        }, null, { timeout: 5000 });
+        assert(await sheet.getByRole('button', { name: /eject/i }).isVisible(), `${role}: no Eject button`);
+      }
+      assert(errors.length === 0, `console errors: ${errors.join(' | ')}`);
+    });
+  }],
+  ['eject returns to the stack', async (ctx) => {
+    await withPage(ctx, { context: DESK }, async (page) => {
+      await openDesk(page, ctx.url, 'data-engineer');
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('Enter');
+      await page.locator('#case-sheet').waitFor({ state: 'visible', timeout: 3000 });
+      await page.keyboard.press('Escape');
+      await page.locator('#case-sheet').waitFor({ state: 'hidden', timeout: 3000 });
+      const l = await label(page);
+      assert(/project cases/.test(l) && !/On the screen/.test(l), `label not back to the stack: "${l}"`);
+      assert((await page.locator('video').count()) === 0, 'video not disposed');
+    });
+  }],
+  ['context loss falls back', async (ctx) => {
+    await withPage(ctx, { context: DESK }, async (page) => {
+      await openDesk(page, ctx.url, 'data-analyst');
+      await page.evaluate(() => {
+        const c = document.querySelector('#stage canvas');
+        (c.getContext('webgl2') || c.getContext('webgl')).getExtension('WEBGL_lose_context').loseContext();
+      });
+      await page.locator('#list').waitFor({ state: 'visible', timeout: 3000 });
+      assert(await page.locator('#stage').isHidden(), '#stage still visible');
+    });
+  }],
+  ['3D assets budget', async (ctx) => {
+    await withPage(ctx, { context: DESK }, async (page) => {
+      const sizes = [];
+      page.on('response', async (r) => {
+        const u = new URL(r.url()).pathname;
+        if (/\.mp4$/.test(u)) return;
+        if (/^\/vendor\/three|^\/js\/desk|\.(jpe?g|png|webp|ktx2|glb|gltf|hdr)$/.test(u)) {
+          try { sizes.push([u, (await r.body()).length]); } catch {}
+        }
+      });
+      await openDesk(page, ctx.url, 'football-data');
+      await page.waitForLoadState('networkidle');
+      const total = sizes.reduce((a, [, n]) => a + n, 0);
+      console.log(`  3D assets: ${(total / 1e6).toFixed(2)} MB over ${sizes.length} files`);
+      assert(sizes.some(([u]) => u.includes('three')), 'three.js not counted');
+      assert(total < 3e6, `3D assets ${total} bytes`);
+    });
+  }],
 ];
 
 export async function run(list = checks) {
   const server = await startServer({ port: 0 });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   let failed = 0;
   for (const [name, fn] of list) {
     try { await fn({ url: server.url, browser }); console.log(`ok: ${name}`); }
-    catch (e) { failed++; console.log(`FAIL: ${name} — ${e.message.split('\n')[0]}`); }
+    catch (e) {
+      if (e instanceof Skip) { console.log(`skip: ${name} — ${e.message}`); continue; }
+      failed++;
+      console.log(`FAIL: ${name} — ${e.message.split('\n')[0]}`);
+    }
   }
   await browser.close();
   await server.close();
