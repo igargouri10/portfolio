@@ -14,6 +14,12 @@ try { saved = sessionStorage.getItem('view'); } catch {}
 let mounting = null;
 async function showDesk() {
   try {
+    if (!document.querySelector('link[rel="modulepreload"]')) {
+      const l = document.createElement('link');
+      l.rel = 'modulepreload';
+      l.href = '/vendor/three.module.min.js';
+      document.head.append(l);
+    }
     mounting ||= import('./desk.js').then(({ mountDesk }) => mountDesk(stage, role));
     await mounting;
     setView('desk');

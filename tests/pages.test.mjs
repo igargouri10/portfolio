@@ -94,7 +94,7 @@ test('committed output is fresh', async () => {
   for (const f of files) {
     const rel = f.slice(out.length + 1);
     const committed = await readFile(join(ROOT, rel), 'utf8');
-    assert.equal(await readFile(f, 'utf8'), committed, `${rel} is stale: run npm run build`);
+    assert.equal(await readFile(f, 'utf8'), committed, `${rel} is stale: run npm run pages`);
   }
 });
 
@@ -117,4 +117,18 @@ test('live links carry noopener', async () => {
   const { out } = await built();
   const html = await readFile(join(out, 'data-analyst', 'index.html'), 'utf8');
   assert.match(html, /<a class="btn" href="https:\/\/kitchen-guide\.vercel\.app" rel="noopener">Live site/);
+});
+
+test('.vercelignore hides internals but keeps every runtime path', async () => {
+  const ign = (await readFile(join(ROOT, '.vercelignore'), 'utf8')).split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+  const hidden = (path) => ign.some((p) => p.endsWith('/') ? (path + '/').startsWith(p) || path.startsWith(p) : path === p);
+  for (const p of ['docs/', 'scripts/', 'tests/', 'templates/', '.github/', 'package.json', 'package-lock.json']) assert.ok(hidden(p), `${p} should be ignored`);
+  const runtime = new Set(['site/', 'vendor/', 'js/', 'css/', 'og/', 'resumes/', 'walkthroughs/', 'index.html', 'LICENSES.md', ...slugs.map((s) => `${s}/index.html`)]);
+  const { out, files } = await built();
+  const refs = (txt) => [...txt.matchAll(/(?:href|src|from|import\()\s*=?\s*["'`]\/([A-Za-z0-9._-]+)\//g)].map((m) => `${m[1]}/`);
+  for (const f of files) for (const r of refs(await readFile(f, 'utf8'))) runtime.add(r);
+  const { readdir } = await import('node:fs/promises');
+  for (const f of await readdir(join(ROOT, 'js'))) if (/\.m?js$/.test(f)) for (const r of refs(await readFile(join(ROOT, 'js', f), 'utf8'))) runtime.add(r);
+  for (const p of runtime) assert.ok(!hidden(p), `${p} is needed at runtime but ignored`);
+  assert.ok(out);
 });

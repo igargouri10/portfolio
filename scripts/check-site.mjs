@@ -201,8 +201,8 @@ export const checks = [
     await withPage(ctx, { context: DESK }, async (page, errors) => {
       const order = ROLE_DATA['data-engineer'].order;
       await openDesk(page, ctx.url, 'data-engineer');
-      // Focus a top-bar control first: arrow keys must still browse the cases.
-      await page.locator('#view-toggle').focus();
+      // Keyboard users reach the scene by focusing its canvas.
+      await page.locator('#stage canvas').focus();
       await page.keyboard.press('ArrowRight');
       await page.keyboard.press('Enter');
       await page.locator('#case-sheet').waitFor({ state: 'visible', timeout: 3000 });
@@ -332,6 +332,37 @@ export const checks = [
       await roadLinksShown(page);
       assert(!(await page.evaluate(() => document.documentElement.classList.contains('is-road'))), 'still in road view');
     });
+  }],
+  ['arrows leave a focused top-bar link alone (desk)', async (ctx) => {
+    await withPage(ctx, { context: DESK }, async (page) => {
+      await openDesk(page, ctx.url, 'data-analyst');
+      const li = page.locator('header.topbar a[href*="linkedin"]');
+      await li.focus();
+      await page.keyboard.press('ArrowRight');
+      assert(await li.evaluate((a) => a === document.activeElement), 'ArrowRight moved focus off the LinkedIn link');
+    });
+  }],
+  ['arrows leave a focused top-bar link alone (road)', async (ctx) => {
+    await withPage(ctx, { context: DESK }, async (page) => {
+      await openRoad(page, ctx.url);
+      const li = page.locator('header.topbar a[href*="linkedin"]');
+      await li.focus();
+      await page.keyboard.press('ArrowRight');
+      assert(await li.evaluate((a) => a === document.activeElement), 'ArrowRight moved focus off the LinkedIn link');
+    });
+  }],
+  ['desk preloads three.js only when the desk loads', async (ctx) => {
+    await withPage(ctx, { context: DESK }, async (page) => {
+      await openDesk(page, ctx.url, 'data-analyst');
+      assert((await page.locator('link[rel="modulepreload"][href="/vendor/three.module.min.js"]').count()) === 1, 'no modulepreload after desk start');
+    });
+    const html = await (await fetch(`${ctx.url}/data-analyst`)).text();
+    assert(!/modulepreload/.test(html), 'modulepreload in static HTML');
+  }],
+  ['trailing slash redirects like Vercel', async (ctx) => {
+    const r = await fetch(`${ctx.url}/data-analyst/`, { redirect: 'manual' });
+    assert(r.status === 308 && r.headers.get('location') === '/data-analyst', `got ${r.status} ${r.headers.get('location')}`);
+    assert((await fetch(`${ctx.url}/data-analyst`)).status === 200, '/data-analyst not served');
   }],
 ];
 

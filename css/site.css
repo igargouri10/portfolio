@@ -116,7 +116,7 @@ footer .status { border-top: 0; padding-top: 0; margin-top: 12px; }
 /* Road view (with WebGL): the road fills the window; the caption and the three links float over it */
 .is-road body { padding-top: 0; overflow: hidden; }
 .is-road #stage { background: linear-gradient(var(--white) 50%, var(--paper)); }
-.road-canvas { display: block; width: 100%; height: 100%; outline: none; opacity: 0; transition: opacity .6s; }
+.road-canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
 .road-canvas.is-ready { opacity: 1; }
 .road-fade { position: absolute; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; transition: opacity .45s ease-in; }
 .road-fade.is-on { opacity: 1; }
@@ -210,7 +210,8 @@ footer .status { border-top: 0; padding-top: 0; margin-top: 12px; }
 #stage { position: fixed; inset: 0; z-index: 0; }
 
 /* Desk view: canvas, key hint and the dark-glass case sheet */
-.desk-canvas { display: block; width: 100%; height: 100%; outline: none; }
+.desk-canvas { display: block; width: 100%; height: 100%; }
+.desk-canvas:focus-visible, .road-canvas:focus-visible { outline: 2px solid var(--white); outline-offset: -4px; box-shadow: inset 0 0 0 6px var(--ink); border-radius: 0; }
 .screen-video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .desk-hint {
   position: absolute; left: 50%; bottom: 38px; transform: translateX(-50%); margin: 0; white-space: nowrap;

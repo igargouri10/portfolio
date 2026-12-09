@@ -25,5 +25,5 @@ After exporting, copy the three PDFs to the Desktop with exactly these file name
 
 ```
 scripts/sync-resumes.sh
-npm run build
+npm run pages
 ```
