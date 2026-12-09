@@ -60,7 +60,7 @@ export function closeSheet() {
   if (dialog?.open) dialog.close();
 }
 
-export function setView(view) {
+export function setView(view, persist = true) {
   const stage = document.getElementById('stage');
   const list = document.getElementById('list');
   const desk = view === 'desk';
@@ -69,7 +69,7 @@ export function setView(view) {
   document.documentElement.classList.toggle('is-desk', desk);
   const t = document.getElementById('view-toggle');
   if (t) t.textContent = desk ? 'List view' : 'Desk view';
-  try { sessionStorage.setItem('view', view); } catch {}
+  if (persist) { try { sessionStorage.setItem('view', view); } catch {} }
 }
 
 export function initTopbar(root = document) {
