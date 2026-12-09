@@ -398,7 +398,8 @@ export async function mountDesk(stage, role) {
     steps.push(restack(0.45, prev?.id), tween(0.7, (k) => { zoom = lerp(zoomFrom, 1, k); }, 0.45));
     screenFor(id).then((t) => { if (current === id && !videoTex) showOnScreen(t); }).catch(() => {});
     await Promise.all(steps);
-    if (PROJECTS[id].video && current === id && picked) await playVideo(id);
+    // Not awaited: a slow play() (preload=none) must not hold up later picks.
+    if (PROJECTS[id].video && current === id && picked) void playVideo(id);
   }
   function eject() {
     if (!current) return;
@@ -408,10 +409,11 @@ export async function mountDesk(stage, role) {
     picked = false;
     const id = current;
     current = null;
+    pending = null;
     setLabel();
     showOnScreen(idleTex);
-    const zoomFrom = zoom;
     busy = busy.then(async () => {
+      const zoomFrom = zoom;
       discBack(c);
       c.disc.visible = true;
       await Promise.all([
@@ -430,9 +432,10 @@ export async function mountDesk(stage, role) {
     kick();
   }
   const deskOn = () => !stage.hidden && !disposed;
+  // Keys belong to the desk unless the visitor is in a field, the case sheet or an open dialog.
   const typing = () => {
     const a = document.activeElement;
-    return a && a !== document.body && a !== canvas && a !== stage;
+    return !!a?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"], #case-sheet, dialog[open]');
   };
   function onKey(e) {
     if (!deskOn() || document.querySelector('dialog[open]') || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -440,12 +443,14 @@ export async function mountDesk(stage, role) {
     if (typing()) return;
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
+      // Browsing takes the focus off a top-bar control, so the next Enter plays the case.
+      if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
       if (focusIdx < 0) focusIdx = current ? order.indexOf(current) : 0;
       else focusIdx = (focusIdx + (e.key === 'ArrowRight' ? 1 : -1) + total) % total;
       showRing();
       const id = order[focusIdx];
       canvas.setAttribute('aria-label', `Case ${num(id)} of ${pad(total)}: ${PROJECTS[id].title}. Press Enter to play.`);
-    } else if (e.key === 'Enter' && focusIdx >= 0) {
+    } else if (e.key === 'Enter' && focusIdx >= 0 && (document.activeElement === document.body || !document.activeElement)) {
       e.preventDefault();
       pick(order[focusIdx]);
     }
