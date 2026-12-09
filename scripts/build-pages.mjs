@@ -32,7 +32,7 @@ const chips = (stack) => `<ul class="stack">${stack.map((s) => `<li>${esc(s)}</l
 function projectHtml(id, n) {
   const p = PROJECTS[id];
   const links = [];
-  if (p.live) links.push(`<a class="btn" href="${esc(p.live)}">Live site</a>`);
+  if (p.live) links.push(`<a class="btn" href="${esc(p.live)}" rel="noopener">Live site</a>`);
   if (p.repo) links.push(`<a class="btn" href="${GH}/${esc(p.repo)}" rel="noopener">Code</a>`);
   if (p.paper) links.push(`<a class="btn" href="${esc(p.paper)}" rel="noopener">Paper</a>`);
   if (p.video) links.push(`<a class="btn" href="/${esc(p.video)}">Play walkthrough</a>`);

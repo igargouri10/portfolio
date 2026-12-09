@@ -24,7 +24,7 @@ const fonts = { 400: await font(400), 600: await font(600) };
 await mkdir(join(ROOT, 'og'), { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-const jobs = [['home', 'Portfolio', 'Data, football<br>and software'],
+const jobs = [['home', 'Portfolio', 'Data, engineering<br>and football'],
   ...Object.entries(ROLES).map(([slug, r]) => [slug, 'Portfolio', esc(r.title)])];
 for (const [slug, cap, big] of jobs) {
   await page.setContent(card(cap, big, fonts));

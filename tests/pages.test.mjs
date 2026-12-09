@@ -104,3 +104,17 @@ test('missing resume fails', async () => {
   roles['data-engineer'].resume = 'resumes/Nope_Missing.pdf';
   await assert.rejects(buildPages({ root: ROOT, out, roles }), /Nope_Missing\.pdf/);
 });
+
+test('vercel redirects are sane', async () => {
+  const cfg = JSON.parse(await readFile(join(ROOT, 'vercel.json'), 'utf8'));
+  for (const r of cfg.redirects) assert.notEqual(r.destination, r.source, 'self-redirect');
+  const to = (v) => cfg.redirects.find((r) => r.has?.[0]?.value === v)?.destination;
+  assert.equal(to('analyst'), '/data-analyst');
+  assert.equal(to('engineer'), '/data-engineer');
+});
+
+test('live links carry noopener', async () => {
+  const { out } = await built();
+  const html = await readFile(join(out, 'data-analyst', 'index.html'), 'utf8');
+  assert.match(html, /<a class="btn" href="https:\/\/kitchen-guide\.vercel\.app" rel="noopener">Live site/);
+});
