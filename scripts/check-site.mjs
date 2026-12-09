@@ -35,6 +35,29 @@ function noDesk({ warns, requests }) {
   assert(warns.length === 0, `console.warn: ${warns.join(' | ')}`);
 }
 
+// Road home page.
+const TITLES = ROLES.map((r) => ROLE_DATA[r].title);
+async function openRoad(page, url) {
+  await page.goto(`${url}/`);
+  await needGL(page);
+  await page.waitForFunction(() => /forks into three/.test(document.querySelector('#stage canvas')?.getAttribute('aria-label') || ''), null, { timeout: 8000 });
+}
+function noThree(requests) {
+  assert(!requests.some((u) => new URL(u).pathname.startsWith('/vendor/three')), 'three.js was requested');
+}
+async function noSoftware(page) {
+  const text = await page.evaluate(() => document.documentElement.outerHTML);
+  assert(!/software/i.test(text), 'road page mentions a software role');
+}
+async function roadLinksShown(page) {
+  const links = page.locator('nav#roads a.road');
+  assert((await links.count()) === 3, `${await links.count()} road links`);
+  for (let i = 0; i < 3; i++) {
+    assert(await links.nth(i).isVisible(), `road link ${i} hidden`);
+    assert((await links.nth(i).getAttribute('href')) === `/${ROLES[i]}`, `road link ${i} href`);
+  }
+}
+
 async function withPage(ctx, options, fn) {
   const context = await ctx.browser.newContext(options.context || {});
   const page = await context.newPage();
@@ -227,6 +250,87 @@ export const checks = [
       console.log(`  3D assets: ${(total / 1e6).toFixed(2)} MB over ${sizes.length} files`);
       assert(sizes.some(([u]) => u.includes('three')), 'three.js not counted');
       assert(total < 3e6, `3D assets ${total} bytes`);
+    });
+  }],
+  ['road shows three choices', async (ctx) => {
+    // Without WebGL the three links are the page.
+    await withPage(ctx, { init: NO_WEBGL }, async (page, errors, { warns, requests }) => {
+      await page.goto(`${ctx.url}/`, { waitUntil: 'networkidle' });
+      await roadLinksShown(page);
+      assert(await page.locator('#stage').isHidden(), '#stage visible without WebGL');
+      noThree(requests);
+      await noSoftware(page);
+      assert(errors.length === 0, `console errors: ${errors.join(' | ')}`);
+      assert(warns.length === 0, `console.warn: ${warns.join(' | ')}`);
+    });
+    // With WebGL the signs name all three roles; the links stay on screen and reachable by Tab.
+    await withPage(ctx, { context: DESK }, async (page, errors) => {
+      await openRoad(page, ctx.url);
+      const l = await label(page);
+      for (const t of TITLES) assert(l.includes(t), `scene label "${l}" does not name ${t}`);
+      assert(await page.locator('#stage').isVisible(), '#stage hidden');
+      const h1 = page.locator('#fork h1');
+      assert(await h1.isVisible(), 'caption hidden');
+      assert(/get to know Ismail Gargouri as a/.test((await h1.textContent()).replace(/\s+/g, ' ')), 'caption text');
+      await roadLinksShown(page);
+      const reached = new Set();
+      for (let i = 0; i < 10 && reached.size < 3; i++) {
+        await page.keyboard.press('Tab');
+        const h = await page.evaluate(() => document.activeElement?.closest?.('a.road')?.getAttribute('href'));
+        if (h) reached.add(h);
+      }
+      assert(reached.size === 3, `Tab reached ${[...reached].join(', ') || 'no road links'}`);
+      await noSoftware(page);
+      assert((await page.locator('header.topbar a').count()) === 4, 'road top bar is not name + three icons');
+      assert(errors.length === 0, `console errors: ${errors.join(' | ')}`);
+    });
+  }],
+  ['Enter on the middle sign lands on /data-engineer', async (ctx) => {
+    await withPage(ctx, { context: DESK }, async (page, errors) => {
+      await openRoad(page, ctx.url);
+      await page.keyboard.press('ArrowUp');
+      const l = await label(page);
+      assert(/Highlighted: Data Engineer/.test(l), `ArrowUp did not highlight the middle sign: "${l}"`);
+      const t0 = Date.now();
+      await page.keyboard.press('Enter');
+      await page.waitForURL((u) => new URL(u).pathname === '/data-engineer', { timeout: 4000 });
+      const ms = Date.now() - t0;
+      assert(ms >= 500, `no drive before leaving (${ms} ms)`);
+      assert(errors.length === 0, `console errors: ${errors.join(' | ')}`);
+    });
+  }],
+  ['no-WebGL road links work', async (ctx) => {
+    const cases = [
+      ['no WebGL', { init: NO_WEBGL }, 1, 'click'],
+      ['reduced motion', { context: { ...DESK, reducedMotion: 'reduce' } }, 2, 'enter'],
+      ['390 px', { context: { viewport: { width: 390, height: 844 } } }, 0, 'click'],
+    ];
+    for (const [name, opts, i, how] of cases) {
+      await withPage(ctx, opts, async (page, errors, { requests }) => {
+        await page.goto(`${ctx.url}/`, { waitUntil: 'networkidle' });
+        await roadLinksShown(page);
+        assert(await page.locator('#stage').isHidden(), `${name}: #stage visible`);
+        const w = await page.evaluate(() => document.documentElement.scrollWidth);
+        const vw = await page.evaluate(() => innerWidth);
+        assert(w <= vw, `${name}: scrollWidth ${w} > ${vw}`);
+        noThree(requests);
+        const link = page.locator('nav#roads a.road').nth(i);
+        if (how === 'enter') { await link.focus(); await page.keyboard.press('Enter'); } else await link.click();
+        await page.waitForURL((u) => new URL(u).pathname === `/${ROLES[i]}`, { timeout: 3000 });
+        assert(errors.length === 0, `${name}: console errors: ${errors.join(' | ')}`);
+      });
+    }
+  }],
+  ['road context loss shows the links', async (ctx) => {
+    await withPage(ctx, { context: DESK }, async (page) => {
+      await openRoad(page, ctx.url);
+      await page.evaluate(() => {
+        const c = document.querySelector('#stage canvas');
+        (c.getContext('webgl2') || c.getContext('webgl')).getExtension('WEBGL_lose_context').loseContext();
+      });
+      await page.locator('#stage').waitFor({ state: 'hidden', timeout: 3000 });
+      await roadLinksShown(page);
+      assert(!(await page.evaluate(() => document.documentElement.classList.contains('is-road'))), 'still in road view');
     });
   }],
 ];
