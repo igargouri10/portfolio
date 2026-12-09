@@ -1,8 +1,38 @@
 # Ismail Gargouri: portfolio
 
-Static one-page portfolio. The hero draws a data pipeline in five sheets with three.js;
-the projects section shows live demos and walkthrough videos.
+Static site served by Vercel straight from the repo. Pages are generated from `templates/` and `site/data.mjs`.
 
-- `index.html`: the whole site (no build step).
-- `walkthroughs/`: project walkthrough videos and posters.
-- `?role=engineer` or `?role=software` reorders the projects for that kind of role.
+## Paths
+
+- `/` is a 3D road that forks into three links, one per role site.
+- `/data-analyst` is the Data Analyst & BI site.
+- `/data-engineer` is the Data Engineer site.
+- `/football-data` is the Football Data site.
+
+Each role page opens as a 3D desk on capable desktops and as a plain list everywhere else (the toggle in the page switches between them).
+
+## Isolation rule
+
+Role pages never link to `/` or to each other. A recruiter arrives from one resume and should see only that role. Only the road page links to all three.
+
+## Editing
+
+1. Change content in `site/data.mjs`.
+2. Run `npm run pages` to regenerate the pages.
+3. Commit the generated files too.
+
+## Resumes
+
+Export the three PDFs to the Desktop, then run `scripts/sync-resumes.sh`. It copies them into `resumes/` and names any file it cannot find. Run `npm run pages` afterwards.
+
+## Checks
+
+- `npm test` runs the unit tests.
+- `npm run check` runs the browser checks (needs WebGL; `REQUIRE_WEBGL=1` makes a missing WebGL a failure).
+- `npm run axe` runs axe accessibility checks (WCAG 2.1 A/AA) on every page and view.
+
+CI runs all three on each pull request.
+
+## Walkthrough recordings
+
+`scripts/record-*.mjs` record the project walkthrough videos into `walkthroughs/`.

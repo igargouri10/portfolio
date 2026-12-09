@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ismail Gargouri | {{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="#F2F1EE">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ismail Gargouri">
+<meta property="og:title" content="Ismail Gargouri | {{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="{{image}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{{url}}">
+<link rel="preload" href="/vendor/inter/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/vendor/inter/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body class="role">
+<header class="topbar" id="top">
+  <a class="mark" href="#top"><span class="mark-name">Ismail Gargouri</span><span class="mark-role">{{title}}</span></a>
+  <nav class="topnav" aria-label="Sections">
+    <button type="button" data-sheet="projects" hidden>Projects</button>
+    <button type="button" data-sheet="papers" hidden>Papers</button>
+    <button type="button" data-sheet="skills" hidden>Skills</button>
+    <button type="button" id="view-toggle" hidden>Desk view</button>
+  </nav>
+  <div class="icons">
+{{{icons}}}
+  </div>
+  <a class="key" id="cv" href="/{{resume}}" download>Get CV</a>
+</header>
+
+<main id="list">
+  <section class="intro">
+    <p class="caption">{{title}}</p>
+    <h1>Ismail Gargouri</h1>
+    <p class="lede">{{lede}}</p>
+{{{extra}}}    <p class="status">{{status}}</p>
+  </section>
+
+  <section id="projects" aria-labelledby="projects-h">
+    <h2 class="caption" id="projects-h">Projects</h2>
+{{{projects}}}
+  </section>
+
+  <section id="papers" aria-labelledby="papers-h">
+    <h2 class="caption" id="papers-h">Papers</h2>
+{{{papers}}}
+  </section>
+
+  <section id="skills" aria-labelledby="skills-h">
+    <h2 class="caption" id="skills-h">Skills</h2>
+    <dl class="skills">
+{{{skills}}}
+    </dl>
+  </section>
+</main>
+
+<footer id="contact">
+  <p class="caption">Contact</p>
+  <ul class="contact-links">
+    <li><a href="{{linkedin}}" rel="noopener">LinkedIn</a></li>
+    <li><a href="{{youtube}}" rel="noopener">YouTube</a></li>
+    <li><a href="{{github}}" rel="noopener">GitHub</a></li>
+    <li><a href="/{{resume}}" download>Get CV</a></li>
+  </ul>
+  <p class="status">{{status}}</p>
+</footer>
+
+<div id="stage" hidden></div>
+<script type="module" src="/js/role.js" data-role="{{slug}}"></script>
+</body>
+</html>

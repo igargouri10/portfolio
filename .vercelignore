@@ -1,0 +1,11 @@
+docs/
+tests/
+scripts/
+templates/
+.github/
+test-results/
+.superpowers/
+node_modules/
+package.json
+package-lock.json
+README.md
