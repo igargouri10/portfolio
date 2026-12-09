@@ -1,0 +1,106 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, cp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildPages } from '../scripts/build-pages.mjs';
+import { ROLES, LINKS } from '../site/data.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SITE = 'https://ismail-gargouri.vercel.app';
+const slugs = Object.keys(ROLES);
+const esc = (s) => s.replace(/&/g, '&amp;');
+
+async function built() {
+  const out = await mkdtemp(join(tmpdir(), 'pages-'));
+  const files = await buildPages({ root: ROOT, out });
+  return { out, files };
+}
+const hrefs = (html) => [...html.matchAll(/\shref="([^"]*)"/g)].map((m) => m[1]);
+const meta = (html, prop) => html.match(new RegExp(`<meta property="${prop}" content="([^"]*)"`))?.[1];
+
+test('writes four pages', async () => {
+  const { out, files } = await built();
+  assert.equal(files.length, 4);
+  for (const p of ['index.html', ...slugs.map((s) => `${s}/index.html`)]) {
+    assert.ok(files.includes(join(out, p)), p);
+  }
+});
+
+test('isolation', async () => {
+  const { out } = await built();
+  for (const slug of slugs) {
+    const html = await readFile(join(out, slug, 'index.html'), 'utf8');
+    const others = slugs.filter((s) => s !== slug);
+    const banned = ['/', '/index.html', SITE, `${SITE}/`, ...others.flatMap((o) => [`/${o}`, `/${o}/`, `${SITE}/${o}`, `${SITE}/${o}/`])];
+    for (const h of hrefs(html)) assert.ok(!banned.includes(h), `${slug} links to ${h}`);
+    for (const o of others) {
+      assert.ok(!html.includes(ROLES[o].title) && !html.includes(esc(ROLES[o].title)), `${slug} names ${ROLES[o].title}`);
+    }
+  }
+});
+
+test('own title and preview', async () => {
+  const { out } = await built();
+  for (const slug of slugs) {
+    const html = await readFile(join(out, slug, 'index.html'), 'utf8');
+    const t = esc(ROLES[slug].title);
+    assert.match(html, new RegExp(`<title>[^<]*${t.replace(/[&]/g, '\\&')}[^<]*</title>`));
+    assert.ok(meta(html, 'og:title').includes(t));
+    assert.ok(meta(html, 'og:description').length > 20);
+    assert.equal(meta(html, 'og:image'), `${SITE}/og/${slug}.png`);
+    assert.equal(meta(html, 'og:url'), `${SITE}/${slug}`);
+  }
+});
+
+test('static chrome', async () => {
+  const { out } = await built();
+  for (const slug of slugs) {
+    const html = await readFile(join(out, slug, 'index.html'), 'utf8');
+    const cv = html.match(/<a[^>]*id="cv"[^>]*>/)[0];
+    assert.ok(cv.includes(`href="/${ROLES[slug].resume}"`));
+    assert.ok(cv.includes('download'));
+    for (const url of [LINKS.linkedin, LINKS.youtube, LINKS.github]) {
+      assert.match(html, new RegExp(`<a[^>]*href="${url.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}"[^>]*rel="me noopener"`));
+    }
+    assert.match(html, /<header class="topbar" id="top">/);
+    assert.match(html, /<div id="stage" hidden>/);
+    assert.match(html, new RegExp(`<script type="module" src="/js/role.js" data-role="${slug}">`));
+  }
+});
+
+test('every project listed in order', async () => {
+  const { out } = await built();
+  for (const slug of slugs) {
+    const html = await readFile(join(out, slug, 'index.html'), 'utf8');
+    const ids = [...html.matchAll(/<article class="project" data-id="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(ids, ROLES[slug].order);
+  }
+});
+
+test('road links', async () => {
+  const { out } = await built();
+  const html = await readFile(join(out, 'index.html'), 'utf8');
+  const roads = [...html.matchAll(/<a[^>]*class="road"[^>]*href="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(roads, slugs.map((s) => `/${s}`));
+  assert.match(html, /<nav[^>]*id="roads"/);
+  assert.match(html, /<script type="module" src="\/js\/road.js">/);
+  assert.equal(meta(html, 'og:image'), `${SITE}/og/home.png`);
+});
+
+test('committed output is fresh', async () => {
+  const { out, files } = await built();
+  for (const f of files) {
+    const rel = f.slice(out.length + 1);
+    const committed = await readFile(join(ROOT, rel), 'utf8');
+    assert.equal(await readFile(f, 'utf8'), committed, `${rel} is stale: run npm run build`);
+  }
+});
+
+test('missing resume fails', async () => {
+  const out = await mkdtemp(join(tmpdir(), 'pages-'));
+  const roles = structuredClone(ROLES);
+  roles['data-engineer'].resume = 'resumes/Nope_Missing.pdf';
+  await assert.rejects(buildPages({ root: ROOT, out, roles }), /Nope_Missing\.pdf/);
+});

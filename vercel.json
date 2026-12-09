@@ -1,0 +1,8 @@
+{
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/", "has": [{ "type": "query", "key": "role", "value": "analyst" }], "destination": "/data-analyst", "permanent": false },
+    { "source": "/", "has": [{ "type": "query", "key": "role", "value": "engineer" }], "destination": "/data-engineer", "permanent": false },
+    { "source": "/", "has": [{ "type": "query", "key": "role", "value": "software" }], "destination": "/", "permanent": false }
+  ]
+}
