@@ -23,6 +23,9 @@ export async function startServer({ port = 0 } = {}) {
         const ok = (r.has || []).every((h) => h.type !== 'query' || u.searchParams.get(h.key) === h.value);
         if (ok) { res.writeHead(r.permanent ? 308 : 307, { location: r.destination }); return res.end(); }
       }
+      if (cfg.trailingSlash === false && u.pathname.length > 1 && u.pathname.endsWith('/')) {
+        res.writeHead(308, { location: u.pathname.replace(/\/+$/, '') + u.search }); return res.end();
+      }
       let path = decodeURIComponent(u.pathname);
       let file = normalize(join(ROOT, path));
       if (file !== ROOT && !file.startsWith(ROOT + sep)) { res.writeHead(403); return res.end(); }

@@ -1,4 +1,4 @@
-// Accessibility check: axe (WCAG 2.1 A/AA) on /, and each role page in desk view, list view and with one sheet open.
+// Accessibility check: axe (WCAG 2.1 A/AA) on /, the road scene, and each role page in desk view, list view and with one sheet open.
 // Any violation fails (exit 1). Prints each violation's id, impact and target.
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';

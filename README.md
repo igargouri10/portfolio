@@ -18,12 +18,12 @@ Role pages never link to `/` or to each other. A recruiter arrives from one resu
 ## Editing
 
 1. Change content in `site/data.mjs`.
-2. Run `npm run build` to regenerate the pages.
+2. Run `npm run pages` to regenerate the pages.
 3. Commit the generated files too.
 
 ## Resumes
 
-Export the three PDFs to the Desktop, then run `scripts/sync-resumes.sh`. It copies them into `resumes/` and names any file it cannot find. Run `npm run build` afterwards.
+Export the three PDFs to the Desktop, then run `scripts/sync-resumes.sh`. It copies them into `resumes/` and names any file it cannot find. Run `npm run pages` afterwards.
 
 ## Checks
 

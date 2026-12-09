@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/",
-    "build": "node scripts/build-pages.mjs",
+    "pages": "node scripts/build-pages.mjs",
     "vendor": "node scripts/vendor.mjs",
     "check": "node scripts/check-site.mjs",
     "axe": "node scripts/axe-check.mjs"

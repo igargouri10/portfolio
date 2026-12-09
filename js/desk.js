@@ -36,6 +36,7 @@ export async function mountDesk(stage, role) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const canvas = renderer.domElement;
   canvas.setAttribute('role', 'img');
+  canvas.tabIndex = 0;
   canvas.className = 'desk-canvas';
   stage.append(canvas);
 
@@ -441,16 +442,18 @@ export async function mountDesk(stage, role) {
     if (!deskOn() || document.querySelector('dialog[open]') || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'Escape' && current && picked) { e.preventDefault(); eject(); return; }
     if (typing()) return;
+    // Arrows and Enter belong to the scene only when nothing else (a top-bar control) has focus.
+    const a = document.activeElement;
+    const onScene = !a || a === document.body || a === canvas;
+    if (!onScene) return;
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
-      // Browsing takes the focus off a top-bar control, so the next Enter plays the case.
-      if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
       if (focusIdx < 0) focusIdx = current ? order.indexOf(current) : 0;
       else focusIdx = (focusIdx + (e.key === 'ArrowRight' ? 1 : -1) + total) % total;
       showRing();
       const id = order[focusIdx];
       canvas.setAttribute('aria-label', `Case ${num(id)} of ${pad(total)}: ${PROJECTS[id].title}. Press Enter to play.`);
-    } else if (e.key === 'Enter' && focusIdx >= 0 && (document.activeElement === document.body || !document.activeElement)) {
+    } else if (e.key === 'Enter' && focusIdx >= 0) {
       e.preventDefault();
       pick(order[focusIdx]);
     }

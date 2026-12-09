@@ -30,6 +30,7 @@ export async function mountRoad(stage) {
   const canvas = renderer.domElement;
   canvas.className = 'road-canvas';
   canvas.setAttribute('role', 'img');
+  canvas.tabIndex = 0;
   const fade = document.createElement('div');
   fade.className = 'road-fade';
   stage.append(canvas, fade);
@@ -189,10 +190,13 @@ export async function mountRoad(stage) {
   function onClick(e) { const i = hit(e); if (i >= 0) go(i); }
   function onKey(e) {
     if (drive || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || document.querySelector('dialog[open]')) return;
+    const a = document.activeElement;
+    const onScene = !a || a === document.body || a === canvas || links.includes(a);
+    if (!onScene) return;
     if (e.key in KEYS) {
       e.preventDefault();
       links[KEYS[e.key]].focus(); // focus handler highlights the sign
-    } else if (e.key === 'Enter' && active >= 0 && (document.activeElement === document.body || !document.activeElement)) {
+    } else if (e.key === 'Enter' && active >= 0 && !links.includes(a)) {
       e.preventDefault();
       go(active);
     }
