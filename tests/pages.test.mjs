@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildPages } from '../scripts/build-pages.mjs';
-import { ROLES, LINKS } from '../site/data.mjs';
+import { ROLES, LINKS, PROJECTS } from '../site/data.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://ismail-gargouri.vercel.app';
@@ -79,13 +79,15 @@ test('every project listed in order', async () => {
   }
 });
 
-test('road links', async () => {
+test('gallery lists every project and role link', async () => {
   const { out } = await built();
   const html = await readFile(join(out, 'index.html'), 'utf8');
-  const roads = [...html.matchAll(/<a[^>]*class="road"[^>]*href="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(roads, slugs.map((s) => `/${s}`));
-  assert.match(html, /<nav[^>]*id="roads"/);
-  assert.match(html, /<script type="module" src="\/js\/road.js">/);
+  const ids = [...html.matchAll(/<li class="card" data-id="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids, Object.keys(PROJECTS));
+  for (const id of ids) assert.ok(html.includes(`href="/${PROJECTS[id].video}"`), `${id} walkthrough link`);
+  const roles = [...html.matchAll(/<nav[^>]*id="roles"[^>]*>([\s\S]*?)<\/nav>/g)][0][1];
+  assert.deepEqual([...roles.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), slugs.map((s) => `/${s}`));
+  assert.match(html, /<script type="module" src="\/js\/gallery.js">/);
   assert.equal(meta(html, 'og:image'), `${SITE}/og/home.png`);
 });
 

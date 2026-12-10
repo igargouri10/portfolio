@@ -21,3 +21,12 @@ const addon = path.join(root, 'vendor', 'three-rounded-box.js');
 const src = fs.readFileSync(path.join(root, 'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'), 'utf8');
 fs.writeFileSync(addon, src.replace("from 'three';", "from './three.module.min.js';"));
 console.log('vendor/three-rounded-box.js');
+
+// GLTFLoader and its one dependency, re-pointed at the vendored build (no import map needed).
+const examples = (rel) => fs.readFileSync(path.join(root, 'node_modules/three/examples/jsm', rel), 'utf8');
+fs.writeFileSync(path.join(root, 'vendor', 'three-buffer-geometry-utils.js'),
+  examples('utils/BufferGeometryUtils.js').replace("from 'three';", "from './three.module.min.js';"));
+fs.writeFileSync(path.join(root, 'vendor', 'three-gltf-loader.js'),
+  examples('loaders/GLTFLoader.js').replace("from 'three';", "from './three.module.min.js';").replace("'../utils/BufferGeometryUtils.js'", "'./three-buffer-geometry-utils.js'"));
+console.log('vendor/three-gltf-loader.js, vendor/three-buffer-geometry-utils.js');
+// vendor/models/RobotExpressive.glb (CC0) is committed as is; it is not in the npm package.
