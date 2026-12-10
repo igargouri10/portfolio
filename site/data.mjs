@@ -31,7 +31,7 @@ export const PROJECTS = {
   dam3a: {
     title: 'Dam3a', repo: 'dam3a', live: 'https://football-prediction-platform-live.vercel.app',
     video: 'walkthroughs/dam3a.mp4', poster: 'walkthroughs/dam3a.jpg',
-    text: 'Football prediction game: predictions lock at kickoff, row-level security protects every user, and scoring runs automatically after each match.',
+    text: 'Football prediction game across 12 competitions. Players predict each match, order the final table and pick season winners, build a 16-player fantasy squad, and follow a live centre, leaderboards and an analytics explorer. Predictions lock at kickoff, row-level security protects every user, and scoring runs automatically after each match.',
     stack: ['Next.js', 'TypeScript', 'Supabase', 'Postgres', 'API-Football'],
   },
   skinshop: {
