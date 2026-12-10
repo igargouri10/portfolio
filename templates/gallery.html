@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ismail Gargouri — data analyst, data engineer, football data</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ismail Gargouri">
+<meta property="og:title" content="Ismail Gargouri">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="{{image}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{{url}}">
+<link rel="preload" href="/vendor/inter/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/vendor/inter/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/gallery.css">
+<script>
+try {
+  var d = document.documentElement;
+  if (localStorage.getItem('theme') === 'dark') d.dataset.theme = 'dark';
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { d.classList.add('g-boot'); setTimeout(function () { d.classList.remove('g-boot'); }, 7000); }
+} catch (e) {}
+</script>
+</head>
+<body class="gallery">
+<header class="g-head" id="top">
+  <a class="g-name" href="#top">Ismail Gargouri</a>
+  <ul class="g-skills" aria-label="Focus">
+    <li>Data quality</li>
+    <li>Data engineering</li>
+    <li>Football data</li>
+    <li>Machine learning research</li>
+  </ul>
+  <p class="g-bio">{{bio}}</p>
+  <div class="g-side">
+    <nav class="g-social" aria-label="Elsewhere">
+{{{social}}}
+    </nav>
+    <nav class="g-roles" id="roles" aria-label="Role sites">
+{{{roles}}}
+    </nav>
+    <button class="g-theme" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark mode"><span class="g-theme-dot"></span></button>
+  </div>
+</header>
+
+<main id="gallery">
+  <h1 class="g-title" id="g-title" aria-hidden="true"></h1>
+  <h2 class="g-heading">Projects <span class="g-count">{{count}}</span></h2>
+  <aside class="g-desc" id="g-desc" aria-live="polite"></aside>
+  <ul class="g-track" id="g-track">
+{{{cards}}}
+  </ul>
+</main>
+
+<p class="g-hint" id="g-hint">Scroll, swipe or use the arrow keys to run &middot; hover a project to stop &middot; click to watch the walkthrough</p>
+<button class="g-pause" id="g-pause" type="button" aria-pressed="false">Pause</button>
+<canvas class="g-avatar" id="g-avatar" aria-hidden="true"></canvas>
+
+<div class="g-view" id="g-view" role="dialog" aria-modal="true" aria-label="Project walkthrough" hidden>
+  <div class="g-view-bar"><p class="g-view-title" id="g-view-title"></p><button class="g-close" id="g-close" type="button">Close</button></div>
+  <video class="g-video" id="g-video" controls playsinline preload="none"></video>
+  <p class="g-view-text" id="g-view-text"></p>
+  <p class="g-view-links" id="g-view-links"></p>
+</div>
+<div class="g-scrim" id="g-scrim" hidden></div>
+<script type="module" src="/js/gallery.js"></script>
+</body>
+</html>

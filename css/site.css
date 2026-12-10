@@ -98,70 +98,6 @@ footer { padding: 56px 0 72px; margin-top: 24px; border-top: 1px solid var(--rul
 .contact-links { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 0; margin: 0 0 8px; font-size: 18px; }
 footer .status { border-top: 0; padding-top: 0; margin-top: 12px; }
 
-/* Road page */
-.home main { padding: 72px 0 96px; }
-.home h1 { max-width: 20ch; margin: 4px 0 48px; }
-.home h1 strong { font-weight: 600; }
-#roads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.road {
-  display: flex; flex-direction: column; gap: 8px; text-decoration: none; background: var(--white); color: var(--ink);
-  border: 1px solid var(--rule); border-radius: var(--radius); padding: 24px; min-height: 220px;
-}
-.road:hover { border-color: var(--ink); }
-.road .caption { margin: 0; }
-.road-title { font-size: 24px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
-.road-text { font-size: 14px; color: var(--muted); }
-#stage { position: fixed; inset: 0; z-index: 0; }
-
-/* Road view (with WebGL): the road fills the window; the caption and the three links float over it */
-.is-road body { padding-top: 0; overflow: hidden; }
-.is-road #stage { background: linear-gradient(var(--white) 50%, var(--paper)); }
-.road-canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
-.road-canvas.is-ready { opacity: 1; }
-.road-fade { position: absolute; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; transition: opacity .45s ease-in; }
-.road-fade.is-on { opacity: 1; }
-.is-road #fork {
-  position: fixed; z-index: 2; inset: 0; width: auto; margin: 0; padding: 96px 24px 28px;
-  display: flex; flex-direction: column; align-items: center; pointer-events: none;
-}
-.is-road #fork > * { pointer-events: auto; }
-.is-road #fork > .caption { display: none; }
-.is-road #fork h1 {
-  max-width: none; margin: 0; padding: 16px 36px 18px; text-align: center;
-  font-size: clamp(24px, 2.4vw, 32px); font-weight: 600; letter-spacing: -.02em;
-  background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  border: 1px solid var(--rule); border-radius: 22px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 6px 24px rgba(9, 9, 10, .06);
-}
-.is-road .lead-in {
-  display: block; margin-bottom: 4px; font-size: 12px; font-weight: 600; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--muted);
-}
-.is-road #fork h1 strong { font-weight: 700; }
-.is-road #roads {
-  margin-top: auto; display: flex; gap: 4px; padding: 6px;
-  background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  border: 1px solid var(--rule); border-radius: 999px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 6px 24px rgba(9, 9, 10, .08);
-}
-.is-road .road {
-  flex-direction: row; align-items: baseline; gap: 10px; min-height: 0; padding: 10px 20px;
-  border: 0; border-radius: 999px; background: transparent; transition: background .15s, color .15s;
-}
-.is-road .road-title { font-size: 15px; white-space: nowrap; }
-.is-road .road .caption { font-size: 11px; }
-.is-road .road-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.is-road .road:hover, .is-road .road.is-on { background: var(--ink); color: var(--white); }
-.is-road .road:hover .caption, .is-road .road.is-on .caption { color: #8A8A8E; }
-.is-road .road:focus-visible { outline-offset: 2px; }
-.is-road .road-hint + #roads { margin-top: 0; }
-.road-hint {
-  margin: auto 0 12px; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--paper); text-shadow: 0 1px 2px rgba(9, 9, 10, .35);
-}
-.is-driving #fork { opacity: 0; transition: opacity .3s; pointer-events: none; }
-.is-driving #fork > * { pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .road-canvas, .road-fade, .is-road .road { transition: none; } }
 
 /* Phones: one column; links wrap to a second row */
 @media (max-width: 720px) {
@@ -176,13 +112,6 @@ footer .status { border-top: 0; padding-top: 0; margin-top: 12px; }
   .intro { padding: 40px 0 32px; }
   .project, .project:not(:has(.poster)) { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
   .skills { grid-template-columns: 1fr; }
-  #roads { grid-template-columns: 1fr; }
-  .road { min-height: 0; }
-  .home main { padding: 40px 0 64px; }
-  /* No CV key on the road: name and icons share one row. */
-  .home { padding-top: 88px; }
-  .home .topbar { flex-wrap: nowrap; }
-  .home .icons { width: auto; margin: 0 -2px 0 auto; }
 }
 
 /* Sheets: Ferro glass */
@@ -211,7 +140,7 @@ footer .status { border-top: 0; padding-top: 0; margin-top: 12px; }
 
 /* Desk view: canvas, key hint and the dark-glass case sheet */
 .desk-canvas { display: block; width: 100%; height: 100%; }
-.desk-canvas:focus-visible, .road-canvas:focus-visible { outline: 2px solid var(--white); outline-offset: -4px; box-shadow: inset 0 0 0 6px var(--ink); border-radius: 0; }
+.desk-canvas:focus-visible { outline: 2px solid var(--white); outline-offset: -4px; box-shadow: inset 0 0 0 6px var(--ink); border-radius: 0; }
 .screen-video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .desk-hint {
   position: absolute; left: 50%; bottom: 38px; transform: translateX(-50%); margin: 0; white-space: nowrap;
