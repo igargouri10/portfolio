@@ -1,4 +1,4 @@
-// Accessibility check: axe (WCAG 2.1 A/AA) on /, the road scene, and each role page in desk view, list view and with one sheet open.
+// Accessibility check: axe (WCAG 2.1 A/AA) on /, the walking gallery and each role page in desk view, list view and with one sheet open.
 // Any violation fails (exit 1). Prints each violation's id, impact and target.
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
@@ -20,15 +20,37 @@ export async function run() {
   const server = await startServer({ port: 0 });
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const cases = [];
-  cases.push(['/ (road)', async (page) => {
+  const walking = () => /is-walk/.test(document.documentElement.className) && !/g-boot/.test(document.documentElement.className);
+  cases.push(['/ (walking gallery)', async (page) => {
     await page.goto(`${server.url}/`);
-    await settle(page, () => /forks into three/.test(document.querySelector('#stage canvas')?.getAttribute('aria-label') || ''));
+    await settle(page, walking);
+    await page.waitForTimeout(2500);
   }]);
-  cases.push(['/ (fallback)', async (page) => {
+  cases.push(['/ (walking gallery, dark)', async (page) => {
+    await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
     await page.goto(`${server.url}/`);
-    await page.locator('nav#roads a.road').first().waitFor({ timeout: 10000 });
-    if (await page.locator('#stage canvas').count()) throw new Error('canvas present in phone fallback');
+    await settle(page, walking);
+    await page.waitForTimeout(2500);
+  }]);
+  cases.push(['/ (walking gallery, walkthrough open)', async (page) => {
+    await page.goto(`${server.url}/`);
+    await settle(page, walking);
+    await page.evaluate(() => document.querySelector('#g-track .card:not(.clone) .card-link').focus());
+    await page.keyboard.press('Enter');
+    await page.locator('#g-view').waitFor({ timeout: 5000 });
+    await page.waitForTimeout(1200);
+  }]);
+  cases.push(['/ (walking gallery, phone)', async (page) => {
+    await page.goto(`${server.url}/`);
+    await settle(page, walking);
+    await page.waitForTimeout(2500);
   }, { viewport: { width: 390, height: 844 } }]);
+  cases.push(['/ (plain list)', async (page) => {
+    await page.addInitScript(() => { const o = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/i.test(t) ? null : o.call(this, t, ...a); }; });
+    await page.goto(`${server.url}/`);
+    await page.locator('.card-link').first().waitFor({ timeout: 10000 });
+    await page.waitForTimeout(500);
+  }]);
   cases.push(['/data-analyst (phone)', async (page) => {
     await page.goto(`${server.url}/data-analyst`);
     await settle(page, () => document.readyState === 'complete');

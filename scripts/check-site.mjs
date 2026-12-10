@@ -35,27 +35,27 @@ function noDesk({ warns, requests }) {
   assert(warns.length === 0, `console.warn: ${warns.join(' | ')}`);
 }
 
-// Road home page.
-const TITLES = ROLES.map((r) => ROLE_DATA[r].title);
-async function openRoad(page, url) {
+// Walking gallery home page.
+const IDS = Object.keys(PROJECTS);
+const VIDEOS = IDS.map((id) => `/${PROJECTS[id].video}`);
+async function openGallery(page, url) {
   await page.goto(`${url}/`);
   await needGL(page);
-  await page.waitForFunction(() => /forks into three/.test(document.querySelector('#stage canvas')?.getAttribute('aria-label') || ''), null, { timeout: 8000 });
+  await page.waitForFunction(() => document.documentElement.classList.contains('is-walk') && !document.documentElement.classList.contains('g-boot'), null, { timeout: 15000 });
 }
 function noThree(requests) {
   assert(!requests.some((u) => new URL(u).pathname.startsWith('/vendor/three')), 'three.js was requested');
 }
-async function noSoftware(page) {
-  const text = await page.evaluate(() => document.documentElement.outerHTML);
-  assert(!/software/i.test(text), 'road page mentions a software role');
-}
-async function roadLinksShown(page) {
-  const links = page.locator('nav#roads a.road');
-  assert((await links.count()) === 3, `${await links.count()} road links`);
-  for (let i = 0; i < 3; i++) {
-    assert(await links.nth(i).isVisible(), `road link ${i} hidden`);
-    assert((await links.nth(i).getAttribute('href')) === `/${ROLES[i]}`, `road link ${i} href`);
+async function plainGallery(page) {
+  const links = page.locator('.card-link');
+  assert((await links.count()) === IDS.length, `${await links.count()} walkthrough links`);
+  for (let i = 0; i < IDS.length; i++) {
+    assert(await links.nth(i).isVisible(), `card ${i} hidden`);
+    assert((await links.nth(i).getAttribute('href')) === VIDEOS[i], `card ${i} href`);
   }
+  const roles = page.locator('nav#roles a');
+  assert((await roles.count()) === 3, 'role links');
+  for (let i = 0; i < 3; i++) assert((await roles.nth(i).getAttribute('href')) === `/${ROLES[i]}`, `role link ${i}`);
 }
 
 async function withPage(ctx, options, fn) {
@@ -252,99 +252,108 @@ export const checks = [
       assert(total < 3e6, `3D assets ${total} bytes`);
     });
   }],
-  ['road shows three choices', async (ctx) => {
-    // Without WebGL the three links are the page.
+  ['gallery is a plain list without WebGL', async (ctx) => {
     await withPage(ctx, { init: NO_WEBGL }, async (page, errors, { warns, requests }) => {
       await page.goto(`${ctx.url}/`, { waitUntil: 'networkidle' });
-      await roadLinksShown(page);
-      assert(await page.locator('#stage').isHidden(), '#stage visible without WebGL');
+      await plainGallery(page);
+      assert(!(await page.evaluate(() => document.documentElement.classList.contains('is-walk'))), 'walk view without WebGL');
+      assert(await page.locator('.card-text').first().isVisible(), 'card text hidden in plain list');
       noThree(requests);
-      await noSoftware(page);
       assert(errors.length === 0, `console errors: ${errors.join(' | ')}`);
       assert(warns.length === 0, `console.warn: ${warns.join(' | ')}`);
     });
-    // With WebGL the signs name all three roles; the links stay on screen and reachable by Tab.
+  }],
+  ['gallery without scripts still lists every walkthrough', async (ctx) => {
+    await withPage(ctx, { context: { javaScriptEnabled: false } }, async (page) => {
+      await page.goto(`${ctx.url}/`);
+      await plainGallery(page);
+    });
+  }],
+  ['reduced motion keeps the plain list', async (ctx) => {
+    await withPage(ctx, { context: { ...DESK, reducedMotion: 'reduce' } }, async (page, errors, { requests }) => {
+      await page.goto(`${ctx.url}/`, { waitUntil: 'networkidle' });
+      await plainGallery(page);
+      noThree(requests);
+      assert(errors.length === 0, `console errors: ${errors.join(' | ')}`);
+    });
+  }],
+  ['walking gallery: hover, open, close, every walkthrough reachable', async (ctx) => {
     await withPage(ctx, { context: DESK }, async (page, errors) => {
-      await openRoad(page, ctx.url);
-      const l = await label(page);
-      for (const t of TITLES) assert(l.includes(t), `scene label "${l}" does not name ${t}`);
-      assert(await page.locator('#stage').isVisible(), '#stage hidden');
-      const h1 = page.locator('#fork h1');
-      assert(await h1.isVisible(), 'caption hidden');
-      assert(/get to know Ismail Gargouri as a/.test((await h1.textContent()).replace(/\s+/g, ' ')), 'caption text');
-      await roadLinksShown(page);
-      const reached = new Set();
-      for (let i = 0; i < 10 && reached.size < 3; i++) {
-        await page.keyboard.press('Tab');
-        const h = await page.evaluate(() => document.activeElement?.closest?.('a.road')?.getAttribute('href'));
-        if (h) reached.add(h);
+      await openGallery(page, ctx.url);
+      assert((await page.locator('.g-track .card').count()) === IDS.length * 3, 'loop clones missing');
+      assert(await page.locator('#g-avatar').isVisible(), 'avatar canvas hidden');
+      // hover shows the title and description
+      await page.locator('.card:not(.clone)').nth(2).scrollIntoViewIfNeeded().catch(() => {});
+      await page.evaluate(() => { document.querySelector('#g-track .card:not(.clone)[data-i="2"] .card-link').focus(); });
+      await page.waitForFunction(() => document.querySelector('#g-desc.is-on h3'), null, { timeout: 3000 });
+      assert((await page.locator('#g-desc h3').textContent()) === PROJECTS[IDS[2]].title, 'description does not match focused card');
+      assert((await page.locator('#g-title span').count()) === PROJECTS[IDS[2]].short.length, 'giant title');
+      // every project opens its own walkthrough
+      for (let i = 0; i < IDS.length; i++) {
+        await page.evaluate((k) => { document.querySelector(`#g-track .card:not(.clone)[data-i="${k}"] .card-link`).focus(); }, i);
+        await page.keyboard.press('Enter');
+        await page.locator('#g-view').waitFor({ state: 'visible', timeout: 3000 });
+        assert((await page.locator('#g-video').getAttribute('src')) === VIDEOS[i], `card ${i} opened ${await page.locator('#g-video').getAttribute('src')}`);
+        assert((await page.locator('#g-view-title').textContent()) === PROJECTS[IDS[i]].title, `card ${i} title`);
+        if (i % 2) await page.getByRole('button', { name: 'Close' }).click(); else await page.keyboard.press('Escape');
+        await page.locator('#g-view').waitFor({ state: 'hidden', timeout: 3000 });
       }
-      assert(reached.size === 3, `Tab reached ${[...reached].join(', ') || 'no road links'}`);
-      await noSoftware(page);
-      assert((await page.locator('header.topbar a').count()) === 4, 'road top bar is not name + three icons');
+      // scroll makes him run
+      await page.mouse.move(640, 100);
+      const before = await page.locator('#g-track').evaluate((t) => t.style.transform);
+      await page.mouse.wheel(0, 400);
+      await page.waitForTimeout(400);
+      assert(before !== (await page.locator('#g-track').evaluate((t) => t.style.transform)), 'gallery did not move');
       assert(errors.length === 0, `console errors: ${errors.join(' | ')}`);
     });
   }],
-  ['Enter on the middle sign lands on /data-engineer', async (ctx) => {
-    await withPage(ctx, { context: DESK }, async (page, errors) => {
-      await openRoad(page, ctx.url);
-      await page.keyboard.press('ArrowUp');
-      const l = await label(page);
-      assert(/Highlighted: Data Engineer/.test(l), `ArrowUp did not highlight the middle sign: "${l}"`);
-      const t0 = Date.now();
-      await page.keyboard.press('Enter');
-      await page.waitForURL((u) => new URL(u).pathname === '/data-engineer', { timeout: 4000 });
-      const ms = Date.now() - t0;
-      assert(ms >= 500, `no drive before leaving (${ms} ms)`);
-      assert(errors.length === 0, `console errors: ${errors.join(' | ')}`);
-    });
-  }],
-  ['no-WebGL road links work', async (ctx) => {
-    const cases = [
-      ['no WebGL', { init: NO_WEBGL }, 1, 'click'],
-      ['reduced motion', { context: { ...DESK, reducedMotion: 'reduce' } }, 2, 'enter'],
-      ['390 px', { context: { viewport: { width: 390, height: 844 } } }, 0, 'click'],
-    ];
-    for (const [name, opts, i, how] of cases) {
-      await withPage(ctx, opts, async (page, errors, { requests }) => {
-        await page.goto(`${ctx.url}/`, { waitUntil: 'networkidle' });
-        await roadLinksShown(page);
-        assert(await page.locator('#stage').isHidden(), `${name}: #stage visible`);
-        const w = await page.evaluate(() => document.documentElement.scrollWidth);
-        const vw = await page.evaluate(() => innerWidth);
-        assert(w <= vw, `${name}: scrollWidth ${w} > ${vw}`);
-        noThree(requests);
-        const link = page.locator('nav#roads a.road').nth(i);
-        if (how === 'enter') { await link.focus(); await page.keyboard.press('Enter'); } else await link.click();
-        await page.waitForURL((u) => new URL(u).pathname === `/${ROLES[i]}`, { timeout: 3000 });
-        assert(errors.length === 0, `${name}: console errors: ${errors.join(' | ')}`);
-      });
-    }
-  }],
-  ['road context loss shows the links', async (ctx) => {
+  ['walking gallery: click outside closes the view', async (ctx) => {
     await withPage(ctx, { context: DESK }, async (page) => {
-      await openRoad(page, ctx.url);
+      await openGallery(page, ctx.url);
+      await page.evaluate(() => { document.querySelector('#g-track .card:not(.clone)[data-i="0"] .card-link').focus(); });
+      await page.keyboard.press('Enter');
+      await page.locator('#g-view').waitFor({ state: 'visible', timeout: 3000 });
+      await page.mouse.click(30, 300);
+      await page.locator('#g-view').waitFor({ state: 'hidden', timeout: 3000 });
+    });
+  }],
+  ['walking gallery on a 390 px phone', async (ctx) => {
+    await withPage(ctx, { context: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } }, async (page, errors) => {
+      await openGallery(page, ctx.url);
+      const w = await page.evaluate(() => document.documentElement.scrollWidth);
+      assert(w <= 390, `scrollWidth ${w}`);
+      await page.evaluate(() => { document.querySelector('#g-track .card:not(.clone)[data-i="4"] .card-link').focus(); });
+      await page.keyboard.press('Enter');
+      await page.locator('#g-view').waitFor({ state: 'visible', timeout: 3000 });
+      await page.waitForTimeout(900);
+      const box = await page.locator('#g-view').boundingBox();
+      assert(box.x >= 0 && box.x + box.width <= 390, 'view overflows the phone');
+      assert(errors.length === 0, `console errors: ${errors.join(' | ')}`);
+    });
+  }],
+  ['gallery context loss falls back to the list', async (ctx) => {
+    await withPage(ctx, { context: DESK }, async (page) => {
+      await openGallery(page, ctx.url);
       await page.evaluate(() => {
-        const c = document.querySelector('#stage canvas');
+        const c = document.querySelector('#g-avatar');
         (c.getContext('webgl2') || c.getContext('webgl')).getExtension('WEBGL_lose_context').loseContext();
       });
-      await page.locator('#stage').waitFor({ state: 'hidden', timeout: 3000 });
-      await roadLinksShown(page);
-      assert(!(await page.evaluate(() => document.documentElement.classList.contains('is-road'))), 'still in road view');
+      await page.waitForFunction(() => !document.documentElement.classList.contains('is-walk'), null, { timeout: 3000 });
+      await plainGallery(page);
     });
+  }],
+  ['role links on the gallery reach each role site', async (ctx) => {
+    for (let i = 0; i < 3; i++) {
+      await withPage(ctx, { init: NO_WEBGL }, async (page) => {
+        await page.goto(`${ctx.url}/`, { waitUntil: 'networkidle' });
+        await page.locator('nav#roles a').nth(i).click();
+        await page.waitForURL((u) => new URL(u).pathname === `/${ROLES[i]}`, { timeout: 3000 });
+      });
+    }
   }],
   ['arrows leave a focused top-bar link alone (desk)', async (ctx) => {
     await withPage(ctx, { context: DESK }, async (page) => {
       await openDesk(page, ctx.url, 'data-analyst');
-      const li = page.locator('header.topbar a[href*="linkedin"]');
-      await li.focus();
-      await page.keyboard.press('ArrowRight');
-      assert(await li.evaluate((a) => a === document.activeElement), 'ArrowRight moved focus off the LinkedIn link');
-    });
-  }],
-  ['arrows leave a focused top-bar link alone (road)', async (ctx) => {
-    await withPage(ctx, { context: DESK }, async (page) => {
-      await openRoad(page, ctx.url);
       const li = page.locator('header.topbar a[href*="linkedin"]');
       await li.focus();
       await page.keyboard.press('ArrowRight');
