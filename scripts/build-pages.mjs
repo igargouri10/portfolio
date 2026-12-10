@@ -1,4 +1,4 @@
-// Generates index.html and the three role pages from site/data.mjs.
+// Generates the gallery home page and the three role pages from site/data.mjs.
 // Output is committed (Vercel serves static files), so it must be byte-stable.
 import { readFile, writeFile, mkdir, access } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
@@ -50,6 +50,30 @@ ${p.results ? `        <p class="results">${esc(p.results)}</p>\n` : ''}        
     </article>`;
 }
 
+
+const socialLinks = () => Object.values(ICONS).map(([name, href]) =>
+  `      <a href="${esc(href)}" rel="me noopener" data-dance>${name}</a>`).join('\n');
+
+// One gallery card. Without JS (or with reduced motion / no WebGL) these render as a plain grid
+// with the text visible; the walking gallery reads the .card-info block for its side panel.
+function cardHtml(id, i, total) {
+  const p = PROJECTS[id];
+  const links = [];
+  if (p.live) links.push(`<a href="${esc(p.live)}" rel="noopener">Live site</a>`);
+  if (p.repo) links.push(`<a href="${GH}/${esc(p.repo)}" rel="noopener">Code</a>`);
+  if (p.paper) links.push(`<a href="${esc(p.paper)}" rel="noopener">Paper</a>`);
+  return `    <li class="card" data-id="${esc(id)}" data-i="${i}" data-short="${esc(p.short)}">
+      <a class="card-link" href="/${esc(p.video)}" data-video="/${esc(p.video)}" data-poster="/${esc(p.poster)}"><img src="/${esc(p.poster)}" alt="Walkthrough of ${esc(p.title)}" width="1280" height="720" loading="${i < 4 ? 'eager' : 'lazy'}" decoding="async"></a>
+      <div class="card-info">
+        <p class="card-num">${String(i + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}</p>
+        <h3>${esc(p.title)}</h3>
+        <p class="card-text">${esc(p.text)}</p>
+${p.results ? `        <p class="card-results">${esc(p.results)}</p>\n` : ''}        ${chips(p.stack)}
+        <p class="card-links">${links.join(' ')}</p>
+      </div>
+    </li>`;
+}
+
 const papersHtml = () => `    <ul class="papers">
 ${PAPERS.map((p) => `      <li><span class="paper-title">${p.href ? `<a href="${esc(p.href)}" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}</span><span class="caption">${esc(p.venue)}</span></li>`).join('\n')}
     </ul>`;
@@ -68,18 +92,22 @@ async function write(file, html) {
 }
 
 export async function buildPages({ root = HERE, out = root, roles = ROLES } = {}) {
-  const [roleTpl, roadTpl] = await Promise.all([
+  const [roleTpl, galleryTpl] = await Promise.all([
     readFile(join(HERE, 'templates/role.html'), 'utf8'),
-    readFile(join(HERE, 'templates/road.html'), 'utf8'),
+    readFile(join(HERE, 'templates/gallery.html'), 'utf8'),
   ]);
   for (const r of Object.values(roles)) await must(join(root, r.resume));
 
   const written = [];
-  const roadLinks = Object.entries(roles).map(([slug, r], i) =>
-    `    <a class="road" href="/${slug}"><span class="caption num">${String(i + 1).padStart(2, '0')}</span><span class="road-title">${esc(r.title)}</span><span class="road-text">${esc(r.lede)}</span></a>`).join('\n');
-  written.push(await write(join(out, 'index.html'), fill(roadTpl, {
-    description: 'Ismail Gargouri: data quality, data engineering and football data. Pick the path that matches the role.',
-    url: `${SITE}/`, image: `${SITE}/og/home.png`, icons: icons(), roads: roadLinks,
+  const roleLinks = Object.entries(roles).map(([slug, r]) =>
+    `      <a href="/${slug}">${esc(r.title)}</a>`).join('\n');
+  const ids = Object.keys(PROJECTS);
+  written.push(await write(join(out, 'index.html'), fill(galleryTpl, {
+    description: 'Ismail Gargouri: data quality, data engineering and football data. Walk the gallery and watch a walkthrough of each project.',
+    url: `${SITE}/`, image: `${SITE}/og/home.png`,
+    bio: 'Data quality and data engineering, with a football-data thesis behind it. Eleven projects, each with a recorded walkthrough.',
+    social: socialLinks(), roles: roleLinks, count: String(ids.length).padStart(2, '0'),
+    cards: ids.map((id, i) => cardHtml(id, i, ids.length)).join('\n'),
   })));
 
   for (const [slug, r] of Object.entries(roles)) {

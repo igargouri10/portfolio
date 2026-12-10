@@ -4,16 +4,16 @@ Static site served by Vercel straight from the repo. Pages are generated from `t
 
 ## Paths
 
-- `/` is a 3D road that forks into three links, one per role site.
+- `/` is a walking gallery: a 3D avatar walks in place in front of a drifting row of the 11 project screens. Scroll, swipe or the arrow keys make him run; hover stops him; a click opens that project's walkthrough video. The header links to the three role sites.
 - `/data-analyst` is the Data Analyst & BI site.
 - `/data-engineer` is the Data Engineer site.
 - `/football-data` is the Football Data site.
 
-Each role page opens as a 3D desk on capable desktops and as a plain list everywhere else (the toggle in the page switches between them).
+The home page falls back to a plain grid of projects (every walkthrough is a normal link) without WebGL, without JavaScript and with reduced motion. Each role page opens as a 3D desk on capable desktops and as a plain list everywhere else (the toggle in the page switches between them).
 
 ## Isolation rule
 
-Role pages never link to `/` or to each other. A recruiter arrives from one resume and should see only that role. Only the road page links to all three.
+Role pages never link to `/` or to each other. A recruiter arrives from one resume and should see only that role. Only the gallery home page links to all three.
 
 ## Editing
 
