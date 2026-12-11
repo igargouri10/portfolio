@@ -2,187 +2,47 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ismail Gargouri — data analyst, data engineer, football data</title>
-<meta name="description" content="Ismail Gargouri: data quality, data engineering and football data. Walk the gallery and watch a walkthrough of each project.">
-<meta name="theme-color" content="#FFFFFF">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Ismail Gargouri">
-<meta property="og:title" content="Ismail Gargouri">
-<meta property="og:description" content="Ismail Gargouri: data quality, data engineering and football data. Walk the gallery and watch a walkthrough of each project.">
-<meta property="og:url" content="https://ismail-gargouri.vercel.app/">
-<meta property="og:image" content="https://ismail-gargouri.vercel.app/og/home.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ismail Gargouri — data quality and data engineering, as reels</title>
+<meta name="description" content="Ismail Gargouri: data quality, data engineering and football data. Scroll a reel for each project and watch its walkthrough.">
+<meta name="theme-color" content="#E8E7E3">
 <link rel="canonical" href="https://ismail-gargouri.vercel.app/">
-<link rel="preload" href="/vendor/inter/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/vendor/inter/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/gallery.css">
-<script>
-try {
-  var d = document.documentElement;
-  if (localStorage.getItem('theme') === 'dark') d.dataset.theme = 'dark';
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { d.classList.add('g-boot'); setTimeout(function () { d.classList.remove('g-boot'); }, 7000); }
-} catch (e) {}
-</script>
+<meta property="og:title" content="Ismail Gargouri: projects as reels">
+<meta property="og:image" content="https://ismail-gargouri.vercel.app/og/home.png">
+<link rel="stylesheet" href="/css/reels.css">
 </head>
-<body class="gallery">
-<header class="g-head" id="top">
-  <a class="g-name" href="#top">Ismail Gargouri</a>
-  <ul class="g-skills" aria-label="Focus">
-    <li>Data quality</li>
-    <li>Data engineering</li>
-    <li>Football data</li>
-    <li>Machine learning research</li>
-  </ul>
-  <p class="g-bio">Data quality and data engineering, with a football-data thesis behind it. Eleven projects, each with a recorded walkthrough.</p>
-  <div class="g-side">
-    <nav class="g-social" aria-label="Elsewhere">
-      <a href="https://www.linkedin.com/in/ismail-gargouri/" rel="me noopener" data-dance>LinkedIn</a>
-      <a href="https://www.youtube.com/@ismail.gargouri" rel="me noopener" data-dance>YouTube</a>
-      <a href="https://github.com/igargouri10" rel="me noopener" data-dance>GitHub</a>
-    </nav>
-    <nav class="g-roles" id="roles" aria-label="Role sites">
+<body>
+<div class="stage">
+  <aside class="side side-left">
+    <p class="eyebrow">Portfolio</p>
+    <p class="lede">Scroll the phone. Each reel is a project walkthrough; tap a project's name to open its profile.</p>
+    <nav class="links roles" aria-label="Role sites">
       <a href="/data-analyst">Data Analyst &amp; BI</a>
       <a href="/data-engineer">Data Engineer</a>
       <a href="/football-data">Football Data</a>
+      <a href="/gallery">Walking gallery</a>
     </nav>
-    <button class="g-theme" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark mode"><span class="g-theme-dot"></span></button>
-  </div>
-</header>
+    <p class="keys">↑ ↓ or scroll · M sound</p>
+  </aside>
 
-<main id="gallery">
-  <h1 class="g-title" id="g-title" aria-hidden="true"></h1>
-  <h2 class="g-heading">Projects <span class="g-count">11</span></h2>
-  <aside class="g-desc" id="g-desc" aria-live="polite"></aside>
-  <ul class="g-track" id="g-track">
-    <li class="card" data-id="kitchen" data-i="0" data-short="Kitchen Guide">
-      <a class="card-link" href="/walkthroughs/kitchen-guide.mp4" data-video="/walkthroughs/kitchen-guide.mp4" data-poster="/walkthroughs/kitchen-guide.jpg"><img src="/walkthroughs/kitchen-guide.jpg" alt="Walkthrough of Kitchen Guide" width="1280" height="720" loading="eager" decoding="async"></a>
-      <div class="card-info">
-        <p class="card-num">01 / 11</p>
-        <h3>Kitchen Guide</h3>
-        <p class="card-text">Plans a week of dinners and prices one shopping list at the shopper’s own supermarket. A daily pipeline collects Kroger shelf prices, with data-quality checks and row-level security tests in CI.</p>
-        <p class="card-results">46/46 dbt tests passing; 930 anomalous prices quarantined</p>
-        <ul class="stack"><li>Python</li><li>dbt</li><li>PostgreSQL (Supabase)</li><li>Next.js</li></ul>
-        <p class="card-links"><a href="https://kitchen-guide.vercel.app" rel="noopener">Live site</a> <a href="https://github.com/igargouri10/kitchen-guide" rel="noopener">Code</a></p>
+  <main class="phone" aria-label="Project reels">
+    <div class="bezel">
+      <div class="island" id="island" role="button" tabindex="0" aria-expanded="false" >
+        <span class="island-count"><b id="cur">01</b><i>/</i><span id="tot">11</span><span class="sr"> project index</span></span>
+        <ol class="island-list" id="index"></ol>
       </div>
-    </li>
-    <li class="card" data-id="elt" data-i="1" data-short="ELT Testing">
-      <a class="card-link" href="/walkthroughs/football-elt.mp4" data-video="/walkthroughs/football-elt.mp4" data-poster="/walkthroughs/football-elt.jpg"><img src="/walkthroughs/football-elt.jpg" alt="Walkthrough of Data-quality testing for an ELT pipeline" width="1280" height="720" loading="eager" decoding="async"></a>
-      <div class="card-info">
-        <p class="card-num">02 / 11</p>
-        <h3>Data-quality testing for an ELT pipeline</h3>
-        <p class="card-text">Multi-layer tests on a football-data ELT pipeline, with manual and LLM-generated semantic checks. Caught 16 of 16 injected anomalies; the baseline tests caught 7. Published at ICSEng 2026.</p>
-        <p class="card-results">Caught 16 of 16 injected anomalies; baseline 7 of 16</p>
-        <ul class="stack"><li>Airflow</li><li>dbt</li><li>DuckDB</li><li>Snowflake</li><li>Amazon S3</li><li>GPT-4.1-mini</li></ul>
-        <p class="card-links"><a href="https://github.com/igargouri10/football-analytics-platform" rel="noopener">Code</a> <a href="https://arxiv.org/abs/2605.20500" rel="noopener">Paper</a></p>
+      <div class="feed" id="feed" tabindex="0"></div>
+      <div class="sheet" id="sheet" hidden>
+        <div class="sheet-bar"><p id="sheet-title"></p><button type="button" id="sheet-close">Close</button></div>
+        <div id="sheet-body"></div>
       </div>
-    </li>
-    <li class="card" data-id="lifestyle" data-i="2" data-short="Safe RL">
-      <a class="card-link" href="/walkthroughs/healthy-lifestyle-rl.mp4" data-video="/walkthroughs/healthy-lifestyle-rl.mp4" data-poster="/walkthroughs/healthy-lifestyle-rl.jpg"><img src="/walkthroughs/healthy-lifestyle-rl.jpg" alt="Walkthrough of Safe recommendations with reinforcement learning" width="1280" height="720" loading="eager" decoding="async"></a>
-      <div class="card-info">
-        <p class="card-num">03 / 11</p>
-        <h3>Safe recommendations with reinforcement learning</h3>
-        <p class="card-text">A simulated 60-day nutrition, sleep and activity planner. DQN and PPO agents learn adjustments; a safety layer clips anything unsafe. Research simulation, not medical advice.</p>
-        <ul class="stack"><li>Python</li><li>Gymnasium</li><li>PyTorch</li><li>Stable-Baselines3</li><li>Optuna</li><li>ONNX</li></ul>
-        <p class="card-links"><a href="https://igargouri10.github.io/healthy-lifestyle-rl/" rel="noopener">Live site</a> <a href="https://github.com/igargouri10/healthy-lifestyle-rl" rel="noopener">Code</a></p>
-      </div>
-    </li>
-    <li class="card" data-id="wardrobe" data-i="3" data-short="Wardrobe">
-      <a class="card-link" href="/walkthroughs/wardrobe-assistant.mp4" data-video="/walkthroughs/wardrobe-assistant.mp4" data-poster="/walkthroughs/wardrobe-assistant.jpg"><img src="/walkthroughs/wardrobe-assistant.jpg" alt="Walkthrough of Wardrobe Assistant" width="1280" height="720" loading="eager" decoding="async"></a>
-      <div class="card-info">
-        <p class="card-num">04 / 11</p>
-        <h3>Wardrobe Assistant</h3>
-        <p class="card-text">Keeps a wardrobe in the browser. Add clothes from photos, cut out on the device. Suggests outfits for six occasions, in menswear and womenswear, based on cited style guidance, and names missing pieces. Shows the outfit on a plain 3D mannequin shaped from your measurements, where any piece can be swapped. Gives your size at other brands from cited size charts. Photos and body measurements never leave the device.</p>
-        <ul class="stack"><li>Next.js</li><li>TypeScript</li><li>transformers.js (on-device ML)</li><li>three.js</li><li>dbt</li><li>DuckDB</li><li>eBay Browse API</li><li>Playwright</li></ul>
-        <p class="card-links"><a href="https://wardrobe-drawer-assistant.vercel.app" rel="noopener">Live site</a> <a href="https://github.com/igargouri10/wardrobe-app" rel="noopener">Code</a></p>
-      </div>
-    </li>
-    <li class="card" data-id="dam3a" data-i="4" data-short="Dam3a">
-      <a class="card-link" href="/walkthroughs/dam3a.mp4" data-video="/walkthroughs/dam3a.mp4" data-poster="/walkthroughs/dam3a.jpg"><img src="/walkthroughs/dam3a.jpg" alt="Walkthrough of Dam3a" width="1280" height="720" loading="lazy" decoding="async"></a>
-      <div class="card-info">
-        <p class="card-num">05 / 11</p>
-        <h3>Dam3a</h3>
-        <p class="card-text">Football prediction game across 12 competitions. Players predict each match, order the final table and pick season winners, build a 16-player fantasy squad, and follow a live centre, leaderboards and an analytics explorer. Predictions lock at kickoff, row-level security protects every user, and scoring runs automatically after each match.</p>
-        <ul class="stack"><li>Next.js</li><li>TypeScript</li><li>Supabase</li><li>Postgres</li><li>API-Football</li></ul>
-        <p class="card-links"><a href="https://football-prediction-platform-live.vercel.app" rel="noopener">Live site</a> <a href="https://github.com/igargouri10/dam3a" rel="noopener">Code</a></p>
-      </div>
-    </li>
-    <li class="card" data-id="skinshop" data-i="5" data-short="SkinShop">
-      <a class="card-link" href="/walkthroughs/skinshop.mp4" data-video="/walkthroughs/skinshop.mp4" data-poster="/walkthroughs/skinshop.jpg"><img src="/walkthroughs/skinshop.jpg" alt="Walkthrough of SkinShop" width="1280" height="720" loading="lazy" decoding="async"></a>
-      <div class="card-info">
-        <p class="card-num">06 / 11</p>
-        <h3>SkinShop</h3>
-        <p class="card-text">Beauty e-commerce store for Tunisia in French, Arabic and English. Guest and account checkout with server-side pricing, rewards points and a staff admin.</p>
-        <ul class="stack"><li>ASP.NET Core</li><li>TypeScript</li><li>PostgreSQL</li><li>Docker</li></ul>
-        <p class="card-links"><a href="https://github.com/igargouri10/skinshop" rel="noopener">Code</a></p>
-      </div>
-    </li>
-    <li class="card" data-id="potato" data-i="6" data-short="Traceability">
-      <a class="card-link" href="/walkthroughs/potato-quality.mp4" data-video="/walkthroughs/potato-quality.mp4" data-poster="/walkthroughs/potato-quality.jpg"><img src="/walkthroughs/potato-quality.jpg" alt="Walkthrough of Batch quality traceability" width="1280" height="720" loading="lazy" decoding="async"></a>
-      <div class="card-info">
-        <p class="card-num">07 / 11</p>
-        <h3>Batch quality traceability</h3>
-        <p class="card-text">Reads defect-report PDFs, matches each one to its batch-level QC record by PO, line, batch and plant, and returns a quality status with the reasons behind it.</p>
-        <ul class="stack"><li>Python</li><li>pandas</li><li>PDF extraction</li></ul>
-        <p class="card-links"><a href="https://github.com/igargouri10/potato-quality-inspection" rel="noopener">Code</a></p>
-      </div>
-    </li>
-    <li class="card" data-id="curriculum" data-i="7" data-short="Degree Plans">
-      <a class="card-link" href="/walkthroughs/und-curricular.mp4" data-video="/walkthroughs/und-curricular.mp4" data-poster="/walkthroughs/und-curricular.jpg"><img src="/walkthroughs/und-curricular.jpg" alt="Walkthrough of Degree-plan analytics for UND" width="1280" height="720" loading="lazy" decoding="async"></a>
-      <div class="card-info">
-        <p class="card-num">08 / 11</p>
-        <h3>Degree-plan analytics for UND</h3>
-        <p class="card-text">Interactive map of UND degree plans: hover a course to see its prerequisites and the courses it blocks, and find the longest prerequisite chain.</p>
-        <ul class="stack"><li>JavaScript</li><li>JSON data model</li></ul>
-        <p class="card-links"><a href="https://github.com/igargouri10/und-curricular-analytics" rel="noopener">Code</a></p>
-      </div>
-    </li>
-    <li class="card" data-id="youtube" data-i="8" data-short="YouTube ETL">
-      <a class="card-link" href="/walkthroughs/youtube-etl.mp4" data-video="/walkthroughs/youtube-etl.mp4" data-poster="/walkthroughs/youtube-etl.jpg"><img src="/walkthroughs/youtube-etl.jpg" alt="Walkthrough of YouTube channel ETL and dashboard" width="1280" height="720" loading="lazy" decoding="async"></a>
-      <div class="card-info">
-        <p class="card-num">09 / 11</p>
-        <h3>YouTube channel ETL and dashboard</h3>
-        <p class="card-text">ETL pipeline that pulls a channel's recent uploads from the YouTube Data API, cleans them with pandas, loads them into SQLite and serves a Streamlit dashboard.</p>
-        <ul class="stack"><li>Python</li><li>pandas</li><li>SQLite</li><li>Streamlit</li></ul>
-        <p class="card-links"><a href="https://github.com/igargouri10/youtube-etl-project" rel="noopener">Code</a></p>
-      </div>
-    </li>
-    <li class="card" data-id="gradcam" data-i="9" data-short="AI Faces">
-      <a class="card-link" href="/walkthroughs/gradcam-detection.mp4" data-video="/walkthroughs/gradcam-detection.mp4" data-poster="/walkthroughs/gradcam-detection.jpg"><img src="/walkthroughs/gradcam-detection.jpg" alt="Walkthrough of Do AI-face detectors generalise?" width="1280" height="720" loading="lazy" decoding="async"></a>
-      <div class="card-info">
-        <p class="card-num">10 / 11</p>
-        <h3>Do AI-face detectors generalise?</h3>
-        <p class="card-text">Paper with Reda Assif and Tarek Elderini: two face classifiers trained on real and Photoshop-edited photos, tested on Stable Diffusion and FFHQ faces, asking whether Grad-CAM agreement shows a model is reliable.</p>
-        <ul class="stack"><li>Python</li><li>TensorFlow</li><li>Grad-CAM</li></ul>
-        <p class="card-links"><a href="https://github.com/igargouri10/grad-cam-cross-generator-detection" rel="noopener">Code</a></p>
-      </div>
-    </li>
-    <li class="card" data-id="elmakina" data-i="10" data-short="Elmakina">
-      <a class="card-link" href="/walkthroughs/elmakina.mp4" data-video="/walkthroughs/elmakina.mp4" data-poster="/walkthroughs/elmakina.jpg"><img src="/walkthroughs/elmakina.jpg" alt="Walkthrough of Elmakina" width="1280" height="720" loading="lazy" decoding="async"></a>
-      <div class="card-info">
-        <p class="card-num">11 / 11</p>
-        <h3>Elmakina</h3>
-        <p class="card-text">Real-time multiplayer bluffing card game: create a room, share the link, play from any phone.</p>
-        <ul class="stack"><li>Python</li><li>FastAPI</li><li>WebSockets</li></ul>
-        <p class="card-links"><a href="https://elmakina-live.onrender.com" rel="noopener">Live site</a> <a href="https://github.com/igargouri10/elmakina" rel="noopener">Code</a></p>
-      </div>
-    </li>
-  </ul>
-</main>
+      <div class="hint" id="hint">Swipe up</div>
+    </div>
+  </main>
 
-<p class="g-hint" id="g-hint">Scroll, swipe or use the arrow keys to run &middot; hover a project to stop &middot; click to watch the walkthrough</p>
-<button class="g-pause" id="g-pause" type="button" aria-pressed="false">Pause</button>
-<canvas class="g-avatar" id="g-avatar" aria-hidden="true"></canvas>
-
-<div class="g-view" id="g-view" role="dialog" aria-modal="true" aria-label="Project walkthrough" hidden>
-  <div class="g-view-bar"><p class="g-view-title" id="g-view-title"></p><button class="g-close" id="g-close" type="button">Close</button></div>
-  <video class="g-video" id="g-video" controls playsinline preload="none"></video>
-  <p class="g-view-text" id="g-view-text"></p>
-  <p class="g-view-links" id="g-view-links"></p>
+  <aside class="side side-right" id="diagram" aria-live="polite"></aside>
 </div>
-<div class="g-scrim" id="g-scrim" hidden></div>
-<script type="module" src="/js/gallery.js"></script>
+<noscript><p style="padding:24px">The reel feed needs JavaScript. A plain list of every project and walkthrough is at <a href="/gallery">/gallery</a>.</p></noscript>
+<script type="module" src="/js/reels.js"></script>
 </body>
 </html>

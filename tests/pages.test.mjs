@@ -23,7 +23,7 @@ const meta = (html, prop) => html.match(new RegExp(`<meta property="${prop}" con
 test('writes four pages', async () => {
   const { out, files } = await built();
   assert.equal(files.length, 4);
-  for (const p of ['index.html', ...slugs.map((s) => `${s}/index.html`)]) {
+  for (const p of ['gallery/index.html', ...slugs.map((s) => `${s}/index.html`)]) {
     assert.ok(files.includes(join(out, p)), p);
   }
 });
@@ -81,7 +81,7 @@ test('every project listed in order', async () => {
 
 test('gallery lists every project and role link', async () => {
   const { out } = await built();
-  const html = await readFile(join(out, 'index.html'), 'utf8');
+  const html = await readFile(join(out, 'gallery', 'index.html'), 'utf8');
   const ids = [...html.matchAll(/<li class="card" data-id="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids, Object.keys(PROJECTS));
   for (const id of ids) assert.ok(html.includes(`href="/${PROJECTS[id].video}"`), `${id} walkthrough link`);
@@ -125,7 +125,7 @@ test('.vercelignore hides internals but keeps every runtime path', async () => {
   const ign = (await readFile(join(ROOT, '.vercelignore'), 'utf8')).split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
   const hidden = (path) => ign.some((p) => p.endsWith('/') ? (path + '/').startsWith(p) || path.startsWith(p) : path === p);
   for (const p of ['docs/', 'scripts/', 'tests/', 'templates/', '.github/', 'package.json', 'package-lock.json']) assert.ok(hidden(p), `${p} should be ignored`);
-  const runtime = new Set(['site/', 'vendor/', 'js/', 'css/', 'og/', 'resumes/', 'walkthroughs/', 'index.html', 'LICENSES.md', ...slugs.map((s) => `${s}/index.html`)]);
+  const runtime = new Set(['site/', 'vendor/', 'js/', 'css/', 'og/', 'resumes/', 'walkthroughs/', 'index.html', 'gallery/index.html', 'LICENSES.md', ...slugs.map((s) => `${s}/index.html`)]);
   const { out, files } = await built();
   const refs = (txt) => [...txt.matchAll(/(?:href|src|from|import\()\s*=?\s*["'`]\/([A-Za-z0-9._-]+)\//g)].map((m) => `${m[1]}/`);
   for (const f of files) for (const r of refs(await readFile(f, 'utf8'))) runtime.add(r);
@@ -144,7 +144,7 @@ test('every project has a profile page with its clips and diagram', async () => 
     assert.ok(html.includes(`href="/${p.video}"`), `${id} reel tile`);
     assert.ok(html.includes(`href="https://github.com/igargouri10/${p.repo}"`), `${id} code link`);
     assert.match(html, /<svg viewBox/, `${id} diagram`);
-    assert.ok(html.includes(`href="/reels#${p.repo}"`), `${id} back link`);
+    assert.ok(html.includes(`href="/#${p.repo}"`), `${id} back link`);
     const committed = await readFile(join(ROOT, 'p', p.repo, 'index.html'), 'utf8');
     assert.equal(html, committed, `p/${p.repo} is stale: run npm run pages`);
   }

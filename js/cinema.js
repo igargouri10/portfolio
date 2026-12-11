@@ -32,8 +32,9 @@ export function createStage(root, clip) {
     if (b !== a) k = ease(Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))));
     const W = root.clientWidth, H = W / STAGE_ASPECT;
     const w = lerp(a.w, b.w, k), cx = lerp(a.cx, b.cx, k), cy = lerp(a.cy, b.cy, k);
-    const s = W / w;
-    plate.style.transform = `translate(${W / 2 - cx * s}px, ${H / 2 - cy * s}px) scale(${s})`;
+    const s = W / w, hw = w / 2, hh = hw / STAGE_ASPECT / 1; // keep the view inside the 1280x720 frame
+    const ccx = Math.min(1280 - hw, Math.max(hw, cx)), ccy = Math.min(720 - hh, Math.max(hh, cy));
+    plate.style.transform = `translate(${W / 2 - ccx * s}px, ${H / 2 - ccy * s}px) scale(${s})`;
     tilt.style.transform = `rotateX(${lerp(a.tilt[0], b.tilt[0], k)}deg) rotateY(${lerp(a.tilt[1], b.tilt[1], k)}deg) scale(1.05)`;
     dof.style.setProperty('--fx', lerp(a.focus[0], b.focus[0], k) * 100 + '%');
     dof.style.setProperty('--fy', lerp(a.focus[1], b.focus[1], k) * 100 + '%');

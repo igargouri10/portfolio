@@ -105,9 +105,9 @@ export async function buildPages({ root = HERE, out = root, roles = ROLES } = {}
   const roleLinks = Object.entries(roles).map(([slug, r]) =>
     `      <a href="/${slug}">${esc(r.title)}</a>`).join('\n');
   const ids = Object.keys(PROJECTS);
-  written.push(await write(join(out, 'index.html'), fill(galleryTpl, {
+  written.push(await write(join(out, 'gallery', 'index.html'), fill(galleryTpl, {
     description: 'Ismail Gargouri: data quality, data engineering and football data. Walk the gallery and watch a walkthrough of each project.',
-    url: `${SITE}/`, image: `${SITE}/og/home.png`,
+    url: `${SITE}/gallery`, image: `${SITE}/og/home.png`,
     bio: 'Data quality and data engineering, with a football-data thesis behind it. Eleven projects, each with a recorded walkthrough.',
     social: socialLinks(), roles: roleLinks, count: String(ids.length).padStart(2, '0'),
     cards: ids.map((id, i) => cardHtml(id, i, ids.length)).join('\n'),

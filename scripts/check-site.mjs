@@ -39,7 +39,7 @@ function noDesk({ warns, requests }) {
 const IDS = Object.keys(PROJECTS);
 const VIDEOS = IDS.map((id) => `/${PROJECTS[id].video}`);
 async function openGallery(page, url) {
-  await page.goto(`${url}/`);
+  await page.goto(`${url}/gallery`);
   await needGL(page);
   await page.waitForFunction(() => document.documentElement.classList.contains('is-walk') && !document.documentElement.classList.contains('g-boot'), null, { timeout: 15000 });
 }
@@ -254,7 +254,7 @@ export const checks = [
   }],
   ['gallery is a plain list without WebGL', async (ctx) => {
     await withPage(ctx, { init: NO_WEBGL }, async (page, errors, { warns, requests }) => {
-      await page.goto(`${ctx.url}/`, { waitUntil: 'networkidle' });
+      await page.goto(`${ctx.url}/gallery`, { waitUntil: 'networkidle' });
       await plainGallery(page);
       assert(!(await page.evaluate(() => document.documentElement.classList.contains('is-walk'))), 'walk view without WebGL');
       assert(await page.locator('.card-text').first().isVisible(), 'card text hidden in plain list');
@@ -265,13 +265,13 @@ export const checks = [
   }],
   ['gallery without scripts still lists every walkthrough', async (ctx) => {
     await withPage(ctx, { context: { javaScriptEnabled: false } }, async (page) => {
-      await page.goto(`${ctx.url}/`);
+      await page.goto(`${ctx.url}/gallery`);
       await plainGallery(page);
     });
   }],
   ['reduced motion keeps the plain list', async (ctx) => {
     await withPage(ctx, { context: { ...DESK, reducedMotion: 'reduce' } }, async (page, errors, { requests }) => {
-      await page.goto(`${ctx.url}/`, { waitUntil: 'networkidle' });
+      await page.goto(`${ctx.url}/gallery`, { waitUntil: 'networkidle' });
       await plainGallery(page);
       noThree(requests);
       assert(errors.length === 0, `console errors: ${errors.join(' | ')}`);
@@ -345,7 +345,7 @@ export const checks = [
   ['role links on the gallery reach each role site', async (ctx) => {
     for (let i = 0; i < 3; i++) {
       await withPage(ctx, { init: NO_WEBGL }, async (page) => {
-        await page.goto(`${ctx.url}/`, { waitUntil: 'networkidle' });
+        await page.goto(`${ctx.url}/gallery`, { waitUntil: 'networkidle' });
         await page.locator('nav#roles a').nth(i).click();
         await page.waitForURL((u) => new URL(u).pathname === `/${ROLES[i]}`, { timeout: 3000 });
       });
@@ -353,7 +353,7 @@ export const checks = [
   }],
   ['reels: profile, every project reel, profile page, player', async (ctx) => {
     await withPage(ctx, { context: { viewport: { width: 1280, height: 900 } } }, async (page, errors) => {
-      await page.goto(`${ctx.url}/reels`);
+      await page.goto(`${ctx.url}/`);
       await page.locator('.reel').first().waitFor({ timeout: 10000 });
       assert((await page.locator('#profile h1').textContent()) === 'Ismail Gargouri', 'profile header');
       assert((await page.locator('.hl button').count()) === IDS.length, 'highlight circles');
