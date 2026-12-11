@@ -75,7 +75,7 @@ chapter("The question"); await wait(9000);
 chapter("Accuracy collapses"); await to("s2"); await wait(8000);
 chapter("The deceptive model"); await to("s3"); await wait(9000);
 chapter("Heatmaps shift"); await to("s4"); await wait(2500); await pan("p1", 380, 3000); await wait(5500);
-chapter("Shift versus errors"); await to("s5"); await wait(12500); // stay on the EfficientNet-B0 panel the caption talks about
+chapter("Shift versus errors"); await to("s5"); await wait(2500); await pan("p2", 40, 1500); await wait(8000); // stays on the EfficientNet-B0 panel
 chapter("Confidence drifts"); await page.evaluate(() => { const e = document.getElementById("p3"); e.scrollLeft = e.scrollWidth; }); await to("s6"); await wait(2000); await pan("p3", -90, 2500); await wait(5500);
 chapter("Retraining varies"); await to("s7"); await wait(9000);
 chapter("The verdict"); await to("s8"); await wait(9500);

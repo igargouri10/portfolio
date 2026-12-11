@@ -130,7 +130,7 @@ const add = ch.find((c) => c.title === "Add from a photo");
 const a = add.start + cut0 / 1000 + 4, b = add.start + cut1 / 1000 - 0.3, head = ch[0].start;
 execFileSync("ffmpeg", ["-v", "error", "-y", "-i", join(OUT, "raw.mp4"), "-filter_complex",
   `[0:v]trim=${head}:${a},setpts=PTS-STARTPTS[v0];[0:v]trim=${b},setpts=PTS-STARTPTS[v1];[v0][v1]concat=n=2:v=1[v]`,
-  "-map", "[v]", "-r", "60", "-c:v", "libx264", "-crf", "24", "-pix_fmt", "yuv420p", "-movflags", "+faststart", join(OUT, "story.mp4")]);
+  "-map", "[v]", "-r", "120", "-c:v", "libx264", "-crf", "24", "-pix_fmt", "yuv420p", "-movflags", "+faststart", join(OUT, "story.mp4")]);
 const cutLen = b - a;
 const fixed = ch.map((c) => ({ title: c.title,
   start: +((c.start > a ? c.start - cutLen : c.start) - head).toFixed(1), end: +((c.end > a ? c.end - cutLen : c.end) - head).toFixed(1) }));
