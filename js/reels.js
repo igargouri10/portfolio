@@ -35,8 +35,8 @@ const profile = `<section class="profile" id="profile" aria-label="Profile">
   <p class="status">${esc(STATUS)}</p>
   <div class="p-btns">
     <details class="menu"><summary>Resume</summary><div>${resumeLinks('')}</div></details>
-    <a class="btn" href="${LINKS.linkedin}" rel="me noopener">LinkedIn</a>
-    <a class="btn" href="${LINKS.github}" rel="me noopener">GitHub</a>
+    <a class="btn" href="${LINKS.linkedin}" target="_blank" rel="me noopener">LinkedIn</a>
+    <a class="btn" href="${LINKS.github}" target="_blank" rel="me noopener">GitHub</a>
   </div>
   <ul class="hl" aria-label="Projects">${ids.map((id, i) => `<li><button type="button" data-go="${i}" title="${esc(PROJECTS[id].title)}">${avatar(id, 'av-ring')}<span>${esc(PROJECTS[id].short || PROJECTS[id].title)}</span></button></li>`).join('')}</ul>
 </section>`;
@@ -44,9 +44,9 @@ const profile = `<section class="profile" id="profile" aria-label="Profile">
 const reelsHtml = ids.map((id, i) => {
   const p = PROJECTS[id], clip = clipsFor(id)[0], cine = isCinematic(id);
   const links = [];
-  if (p.live) links.push(`<a href="${esc(p.live)}" rel="noopener">Live</a>`);
-  if (p.repo) links.push(`<a href="${GH}${esc(p.repo)}" rel="noopener">Code</a>`);
-  if (p.paper) links.push(`<a href="${esc(p.paper)}" rel="noopener">Paper</a>`);
+  if (p.live) links.push(`<a href="${esc(p.live)}" target="_blank" rel="noopener">Live</a>`);
+  if (p.repo) links.push(`<a href="${GH}${esc(p.repo)}" target="_blank" rel="noopener">Code</a>`);
+  if (p.paper) links.push(`<a href="${esc(p.paper)}" target="_blank" rel="noopener">Paper</a>`);
   return `<section class="reel" data-i="${i}" aria-label="${esc(p.title)}">
     <div class="bg" style="background-image:url(/${esc(clip.poster)})"></div>
     <a class="acct" href="/p/${slug(id)}"><span class="acct-l">${avatar(id)}<span><b>@${esc(slug(id))}</b><i>${esc(p.short || '')}</i></span></span><span class="acct-r">View profile</span></a>
@@ -70,9 +70,9 @@ const cta = `<section class="cta" id="cta" aria-label="Get in touch">
   <h2>Want to talk?</h2>
   <p class="bio">Open to relocation. ${esc(STATUS.replace('Open to relocation. ', ''))}</p>
   <div class="cta-links">
-    <a class="big" href="${LINKS.linkedin}" rel="me noopener">LinkedIn</a>
-    <a class="big" href="${LINKS.youtube}" rel="me noopener">YouTube</a>
-    <a class="big" href="${LINKS.github}" rel="me noopener">GitHub</a>
+    <a class="big" href="${LINKS.linkedin}" target="_blank" rel="me noopener">LinkedIn</a>
+    <a class="big" href="${LINKS.youtube}" target="_blank" rel="me noopener">YouTube</a>
+    <a class="big" href="${LINKS.github}" target="_blank" rel="me noopener">GitHub</a>
   </div>
   <p class="eyebrow">Resume, by role</p>
   <div class="cta-links">${resumeLinks('big ghost')}</div>

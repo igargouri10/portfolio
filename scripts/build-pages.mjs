@@ -35,9 +35,9 @@ const chips = (stack) => `<ul class="stack">${stack.map((s) => `<li>${esc(s)}</l
 function projectHtml(id, n) {
   const p = PROJECTS[id];
   const links = [];
-  if (p.live) links.push(`<a class="btn" href="${esc(p.live)}" rel="noopener">Live site</a>`);
-  if (p.repo) links.push(`<a class="btn" href="${GH}/${esc(p.repo)}" rel="noopener">Code</a>`);
-  if (p.paper) links.push(`<a class="btn" href="${esc(p.paper)}" rel="noopener">Paper</a>`);
+  if (p.live) links.push(`<a class="btn" href="${esc(p.live)}" target="_blank" rel="noopener">Live site</a>`);
+  if (p.repo) links.push(`<a class="btn" href="${GH}/${esc(p.repo)}" target="_blank" rel="noopener">Code</a>`);
+  if (p.paper) links.push(`<a class="btn" href="${esc(p.paper)}" target="_blank" rel="noopener">Paper</a>`);
   if (p.video) links.push(`<a class="btn" href="/${esc(p.video)}">Play walkthrough</a>`);
   const img = p.poster
     ? `      <img class="poster" src="/${esc(p.poster)}" alt="Walkthrough poster for ${esc(p.title)}" width="1280" height="720" loading="lazy" decoding="async">\n`
@@ -62,9 +62,9 @@ const socialLinks = () => Object.values(ICONS).map(([name, href]) =>
 function cardHtml(id, i, total) {
   const p = PROJECTS[id];
   const links = [];
-  if (p.live) links.push(`<a href="${esc(p.live)}" rel="noopener">Live site</a>`);
-  if (p.repo) links.push(`<a href="${GH}/${esc(p.repo)}" rel="noopener">Code</a>`);
-  if (p.paper) links.push(`<a href="${esc(p.paper)}" rel="noopener">Paper</a>`);
+  if (p.live) links.push(`<a href="${esc(p.live)}" target="_blank" rel="noopener">Live site</a>`);
+  if (p.repo) links.push(`<a href="${GH}/${esc(p.repo)}" target="_blank" rel="noopener">Code</a>`);
+  if (p.paper) links.push(`<a href="${esc(p.paper)}" target="_blank" rel="noopener">Paper</a>`);
   return `    <li class="card" data-id="${esc(id)}" data-i="${i}" data-short="${esc(p.short)}">
       <a class="card-link" href="/${esc(p.video)}" data-video="/${esc(p.video)}" data-poster="/${esc(p.poster)}"><img src="/${esc(p.poster)}" alt="Walkthrough of ${esc(p.title)}" width="1280" height="720" loading="${i < 4 ? 'eager' : 'lazy'}" decoding="async"></a>
       <div class="card-info">
@@ -78,7 +78,7 @@ ${p.results ? `        <p class="card-results">${esc(p.results)}</p>\n` : ''}   
 }
 
 const papersHtml = () => `    <ul class="papers">
-${PAPERS.map((p) => `      <li><span class="paper-title">${p.href ? `<a href="${esc(p.href)}" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}</span><span class="caption">${esc(p.venue)}</span></li>`).join('\n')}
+${PAPERS.map((p) => `      <li><span class="paper-title">${p.href ? `<a href="${esc(p.href)}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}</span><span class="caption">${esc(p.venue)}</span></li>`).join('\n')}
     </ul>`;
 
 const skillsHtml = (skills) => skills.map((s) =>
@@ -139,9 +139,9 @@ export async function buildProjectPages({ out = HERE } = {}) {
   for (const id of ids) {
     const p = PROJECTS[id], clips = clipsFor(id), d = DIAGRAMS[id];
     const links = [];
-    if (p.live) links.push(`<a class="btn" href="${esc(p.live)}" rel="noopener">Live site</a>`);
-    links.push(`<a class="btn" href="${GH}/${esc(p.repo)}" rel="noopener">Code</a>`);
-    if (p.paper) links.push(`<a class="btn" href="${esc(p.paper)}" rel="noopener">Paper</a>`);
+    if (p.live) links.push(`<a class="btn" href="${esc(p.live)}" target="_blank" rel="noopener">Live site</a>`);
+    links.push(`<a class="btn" href="${GH}/${esc(p.repo)}" target="_blank" rel="noopener">Code</a>`);
+    if (p.paper) links.push(`<a class="btn" href="${esc(p.paper)}" target="_blank" rel="noopener">Paper</a>`);
     const tiles = clips.map((c, i) => `            <li><a class="tile" href="/${esc(c.video)}" data-id="${id}" data-n="${i}" data-video="/${esc(c.video)}" data-poster="/${esc(c.poster)}" data-title="${esc(c.title)}"><img src="/${esc(c.thumb || c.poster)}" alt="" width="360" height="${c.thumb ? 640 : 202}" loading="lazy"><span class="dur">${mmss(c.seconds)}</span><span class="cap">${esc(c.title)}</span></a></li>`).join('\n');
     // Slides of the Diagrams carousel: the draft architecture, then the diagrams verified against the code (site/verified-diagrams.json).
     const v = VERIFIED[p.repo] || {};

@@ -118,7 +118,7 @@ test('vercel redirects are sane', async () => {
 test('live links carry noopener', async () => {
   const { out } = await built();
   const html = await readFile(join(out, 'data-analyst', 'index.html'), 'utf8');
-  assert.match(html, /<a class="btn" href="https:\/\/kitchen-guide\.vercel\.app" rel="noopener">Live site/);
+  assert.match(html, /<a class="btn" href="https:\/\/kitchen-guide\.vercel\.app" target="_blank" rel="noopener">Live site/);
 });
 
 test('.vercelignore hides internals but keeps every runtime path', async () => {

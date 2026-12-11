@@ -209,3 +209,12 @@ svg { display: block; width: 100%; height: auto; }
 .player { background: var(--graphite); }
 .tile .cap { font-weight: 400; }
 @media (prefers-reduced-motion: reduce) { .cine.go .cine-cap span { animation: none; opacity: 1; filter: none; } .tilt { transition: none; } }
+
+/* vertical player on a profile page: scroll or swipe through every reel of the project */
+.p-stage { padding: 0; min-height: 0; flex: 1; display: block; position: relative; }
+.pfeed { position: absolute; inset: 0; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; outline: none; }
+.pfeed::-webkit-scrollbar { display: none; }
+.pslide { height: 100%; scroll-snap-align: start; scroll-snap-stop: always; box-sizing: border-box; padding: 56px 12px 12px; display: grid; align-content: center; gap: 12px; }
+.ptitle { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; font-weight: 400; color: var(--ink-soft); }
+.ptitle span { font-size: 11px; color: var(--mute); letter-spacing: .08em; }
+.pslide video.plain { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; }
