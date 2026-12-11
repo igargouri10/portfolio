@@ -1322,113 +1322,122 @@
  },
  "wardrobe-app": {
   "sequence": {
-   "title": "Wardrobe: add a clothing item from a photo (on device)",
+   "title": "3D try-on: outfit to textured mannequin",
    "actors": [
     "User",
-    "AddFromPhotos",
-    "Cutout client",
-    "Cutout worker",
-    "WardrobeProvider"
+    "TryOnView",
+    "outfits.suggest",
+    "Mannequin",
+    "useGarmentTexture",
+    "WebGL Canvas"
    ],
    "steps": [
     {
      "from": "User",
-     "to": "AddFromPhotos",
-     "label": "Pick one or more photos"
+     "to": "TryOnView",
+     "label": "picks occasion, style or line"
     },
     {
-     "from": "AddFromPhotos",
-     "to": "Cutout client",
-     "label": "cutOut(file) per photo"
+     "from": "TryOnView",
+     "to": "outfits.suggest",
+     "label": "suggest(items, rules) for best outfit"
     },
     {
-     "from": "Cutout client",
-     "to": "Cutout worker",
-     "label": "postMessage cut + ImageBitmap"
-    },
-    {
-     "from": "Cutout worker",
-     "to": "Cutout worker",
-     "label": "ormbg alpha, SlimSAM mask (transformers.js)"
-    },
-    {
-     "from": "Cutout worker",
-     "to": "Cutout worker",
-     "label": "CLIP zero-shot guesses clothing type"
-    },
-    {
-     "from": "Cutout worker",
-     "to": "Cutout client",
-     "label": "stage updates, then CutoutResult",
+     "from": "outfits.suggest",
+     "to": "TryOnView",
+     "label": "best.items -> fromItems() TryOnState",
      "reply": true
     },
     {
-     "from": "Cutout client",
-     "to": "AddFromPhotos",
-     "label": "dataUrl, type guesses, color",
+     "from": "TryOnView",
+     "to": "TryOnView",
+     "label": "hasWebGL() gate, else no 3D"
+    },
+    {
+     "from": "TryOnView",
+     "to": "Mannequin",
+     "label": "state, line, profile props"
+    },
+    {
+     "from": "Mannequin",
+     "to": "Mannequin",
+     "label": "shapeWeights(chest, waist, hips); height scale"
+    },
+    {
+     "from": "Mannequin",
+     "to": "WebGL Canvas",
+     "label": "useGLTF body + morph weights"
+    },
+    {
+     "from": "Mannequin",
+     "to": "useGarmentTexture",
+     "label": "lookOf(piece): cut-out photo if canProject"
+    },
+    {
+     "from": "useGarmentTexture",
+     "to": "useGarmentTexture",
+     "label": "fromCutout: crop alpha, swatch, seamless tile"
+    },
+    {
+     "from": "useGarmentTexture",
+     "to": "Mannequin",
+     "label": "base swatch + photo Texture",
      "reply": true
     },
     {
-     "from": "User",
-     "to": "AddFromPhotos",
-     "label": "Check type, enter size, click Add"
-    },
-    {
-     "from": "AddFromPhotos",
-     "to": "AddFromPhotos",
-     "label": "itemSchema.safeParse(candidate)"
-    },
-    {
-     "from": "AddFromPhotos",
-     "to": "WardrobeProvider",
-     "label": "saveItem(item)"
-    },
-    {
-     "from": "WardrobeProvider",
-     "to": "WardrobeProvider",
-     "label": "saveState to IndexedDB (idb-keyval)"
+     "from": "Mannequin",
+     "to": "WebGL Canvas",
+     "label": "applyLook on material, layer garment mesh"
     }
    ],
    "sources": [
-    "components/photos/AddFromPhotos.tsx:45",
-    "components/photos/AddFromPhotos.tsx:61",
-    "components/photos/AddFromPhotos.tsx:90",
-    "components/photos/AddFromPhotos.tsx:101",
-    "components/photos/AddFromPhotos.tsx:103",
-    "lib/cutout/client.ts:110",
-    "lib/cutout/client.ts:129",
-    "lib/cutout/client.ts:85",
-    "lib/cutout/client.ts:55",
-    "lib/cutout/worker.ts:20",
-    "lib/cutout/worker.ts:53",
-    "lib/cutout/worker.ts:239",
-    "lib/cutout/worker.ts:245",
-    "lib/cutout/worker.ts:296",
-    "lib/cutout/worker.ts:306",
-    "lib/cutout/models.ts:6",
-    "components/WardrobeProvider.tsx:35",
-    "components/WardrobeProvider.tsx:44",
-    "lib/store.ts:53"
+    "components/tryon/TryOnView.tsx:241",
+    "components/tryon/TryOnView.tsx:100",
+    "lib/tryon/state.ts:46",
+    "components/tryon/TryOnView.tsx:60",
+    "components/tryon/TryOnView.tsx:258",
+    "lib/tryon/webgl.ts:2",
+    "components/tryon/Mannequin.tsx:323",
+    "components/tryon/Mannequin.tsx:325",
+    "lib/tryon/shape.ts:16",
+    "components/tryon/Mannequin.tsx:191",
+    "components/tryon/Mannequin.tsx:331",
+    "components/tryon/useGarmentTexture.ts:23",
+    "lib/tryon/texture.ts:197",
+    "components/tryon/useGarmentTexture.ts:63",
+    "components/tryon/useGarmentTexture.ts:144",
+    "components/tryon/Mannequin.tsx:232"
    ]
   },
   "er": {
-   "title": "Wardrobe: browser data model (IndexedDB, no server DB)",
+   "title": "Browser data model (IndexedDB db wardrobe, store kv; mannequin derived, not stored)",
    "entities": [
+    {
+     "name": "Profile",
+     "fields": [
+      "heightCm",
+      "chestCm",
+      "waistCm",
+      "hipsCm",
+      "footCm",
+      "outfitsFor"
+     ]
+    },
     {
      "name": "Item",
      "fields": [
-      "id PK",
+      "id",
       "category",
       "type",
-      "sizeLabel",
-      "formality",
-      "photo"
+      "color",
+      "photo (data URL)",
+      "photoSource"
      ]
     },
     {
      "name": "WearEntry",
      "fields": [
-      "itemId FK → Item.id",
+      "itemId",
       "date"
      ]
     },
@@ -1451,17 +1460,6 @@
      ]
     },
     {
-     "name": "Profile",
-     "fields": [
-      "unitSystem",
-      "heightCm",
-      "chestCm",
-      "waistCm",
-      "fitPreference",
-      "outfitsFor"
-     ]
-    },
-    {
      "name": "Meta",
      "fields": [
       "initialized",
@@ -1479,157 +1477,161 @@
     {
      "from": "Plan",
      "to": "PlanDay",
-     "label": "days (7)",
+     "label": "days (length 7)",
      "card": "1:N"
     },
     {
      "from": "Plan",
      "to": "Item",
-     "label": "locked item ids",
+     "label": "locked ids per day",
      "card": "N:M"
     }
    ],
    "sources": [
     "lib/store.ts:18",
     "lib/store.ts:20",
-    "lib/store.ts:25",
+    "lib/store.ts:53",
     "lib/model.ts:112",
     "lib/model.ts:140",
+    "lib/model.ts:156",
+    "lib/model.ts:160",
     "lib/model.ts:170",
-    "lib/model.ts:172",
+    "lib/model.ts:171",
+    "lib/model.ts:173",
     "lib/model.ts:177",
-    "lib/model.ts:191"
+    "lib/store.ts:25"
    ]
   },
   "class": {
-   "title": "Wardrobe: modules and dependencies",
+   "title": "Main modules and dependencies",
    "classes": [
     {
-     "name": "WardrobeProvider",
-     "kind": "service",
-     "members": [
-      "saveItem",
-      "deleteItem",
-      "logWear",
-      "setPlan",
-      "importData"
-     ]
-    },
-    {
-     "name": "store.ts",
+     "name": "cutout/client",
      "kind": "module",
      "members": [
-      "loadState",
-      "saveState",
-      "deleteAll",
-      "toExport",
-      "parseImport"
-     ]
-    },
-    {
-     "name": "cutout/client.ts",
-     "kind": "module",
-     "members": [
-      "cutOut(file)",
-      "refine(id, points)",
+      "cutOut(file, onStage)",
+      "refine(id, points, file)",
       "modelsCached()",
-      "checkImage"
+      "checkImage(w,h,bytes)",
+      "getWorker()"
      ]
     },
     {
-     "name": "cutout/worker.ts",
+     "name": "cutout/worker",
      "kind": "module",
      "members": [
-      "cut()",
-      "touchUp()",
-      "getModels()",
-      "pickDevice()"
+      "pipeline background-removal (ormbg)",
+      "SamModel (slimsam) touch-up",
+      "CLIP zero-shot type guess",
+      "scope.onmessage"
      ]
     },
     {
-     "name": "outfits.ts",
+     "name": "store",
      "kind": "module",
      "members": [
-      "suggest",
+      "loadState(sample)",
+      "saveState(state)",
+      "deleteAll()",
+      "toExport(state)",
+      "parseImport(text)"
+     ]
+    },
+    {
+     "name": "outfits",
+     "kind": "module",
+     "members": [
+      "suggest(wardrobe, ctx)",
       "scoreOutfit",
-      "breaksHardRules",
-      "explain",
-      "WEIGHTS"
+      "slotsOf(items)",
+      "WEIGHTS",
+      "explain"
      ]
     },
     {
-     "name": "ebay.ts",
+     "name": "Mannequin",
+     "kind": "class",
+     "members": [
+      "Canvas (react-three-fiber)",
+      "Body / Garment / CustomShoes",
+      "shapeWeights(line, profile)",
+      "meshFor(type)",
+      "useGarmentTexture(look)"
+     ]
+    },
+    {
+     "name": "ebay",
      "kind": "service",
      "members": [
-      "tokenSource",
-      "searchListings",
+      "tokenSource(cfg)",
+      "searchListings(q, cfg, token)",
       "toListing",
-      "rank"
+      "rank",
+      "EbayError"
      ]
     },
     {
-     "name": "api/listings route",
+     "name": "api/listings/route",
      "kind": "controller",
      "members": [
-      "GET /api/listings",
-      "rateLimiter",
-      "dailyCap",
-      "ttlCache"
+      "GET(req)",
+      "listingQuerySchema parse",
+      "rateLimiter / dailyCap",
+      "ttlCache 15 min"
      ]
     }
    ],
    "relations": [
     {
-     "from": "WardrobeProvider",
-     "to": "store.ts",
-     "label": "loadState, saveState"
+     "from": "cutout/client",
+     "to": "cutout/worker",
+     "label": "spawns Worker"
     },
     {
-     "from": "store.ts",
-     "to": "outfits.ts",
+     "from": "store",
+     "to": "outfits",
      "label": "WearEntry type"
     },
     {
-     "from": "cutout/client.ts",
-     "to": "cutout/worker.ts",
-     "label": "postMessage (Web Worker)"
-    },
-    {
-     "from": "api/listings route",
-     "to": "ebay.ts",
+     "from": "api/listings/route",
+     "to": "ebay",
      "label": "searchListings"
     }
    ],
    "sources": [
-    "components/WardrobeProvider.tsx:8",
-    "components/WardrobeProvider.tsx:29",
-    "lib/store.ts:5",
-    "lib/store.ts:24",
-    "lib/store.ts:53",
-    "lib/store.ts:61",
     "lib/cutout/client.ts:54",
     "lib/cutout/client.ts:110",
     "lib/cutout/client.ts:146",
     "lib/cutout/client.ts:164",
-    "lib/cutout/worker.ts:1",
-    "lib/cutout/worker.ts:60",
+    "lib/cutout/worker.ts:53",
+    "lib/cutout/worker.ts:54",
     "lib/cutout/worker.ts:56",
-    "lib/cutout/worker.ts:236",
-    "lib/outfits.ts:3",
-    "lib/outfits.ts:51",
-    "lib/outfits.ts:102",
-    "lib/outfits.ts:139",
-    "lib/outfits.ts:148",
+    "lib/cutout/worker.ts:296",
+    "lib/store.ts:24",
+    "lib/store.ts:53",
+    "lib/store.ts:61",
+    "lib/store.ts:65",
+    "lib/store.ts:74",
+    "lib/store.ts:5",
     "lib/outfits.ts:172",
+    "lib/outfits.ts:139",
+    "lib/outfits.ts:45",
+    "lib/outfits.ts:51",
+    "lib/outfits.ts:148",
+    "components/tryon/Mannequin.tsx:314",
+    "components/tryon/Mannequin.tsx:343",
+    "components/tryon/Mannequin.tsx:191",
+    "components/tryon/Mannequin.tsx:262",
     "lib/ebay.ts:19",
-    "lib/ebay.ts:68",
-    "lib/ebay.ts:85",
-    "lib/ebay.ts:95",
-    "app/api/listings/route.ts:2",
-    "app/api/listings/route.ts:3",
-    "app/api/listings/route.ts:4",
-    "app/api/listings/route.ts:19",
-    "app/api/listings/route.ts:23"
+    "lib/ebay.ts:102",
+    "lib/ebay.ts:74",
+    "lib/ebay.ts:92",
+    "lib/ebay.ts:38",
+    "app/api/listings/route.ts:21",
+    "app/api/listings/route.ts:23",
+    "app/api/listings/route.ts:13",
+    "app/api/listings/route.ts:15",
+    "app/api/listings/route.ts:34"
    ]
   }
  }
