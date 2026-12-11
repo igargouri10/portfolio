@@ -1,0 +1,35 @@
+{
+  "premise": "A quality inspector gets a defect-report PDF for a batch of potatoes and wants to know which batch it belongs to and whether the batch is good enough.",
+  "parts": [
+    {
+      "title": "The defect report",
+      "start": 4.3,
+      "end": 12.6,
+      "caption": "I'm a quality inspector and a defect-report PDF just landed on my desk. I need to know which batch it belongs to and whether that batch is any good. So I open the app, Potato Batch Quality Intelligence."
+    },
+    {
+      "title": "Reading the PDF",
+      "start": 12.6,
+      "end": 26.5,
+      "caption": "To keep it safe I tick the synthetic demo files box, so no company data is used. I pick batch 1042, and the app reads the PDF and pulls out the batch number, PO number, PO line, plant and expected date."
+    },
+    {
+      "title": "Rated Good",
+      "start": 26.5,
+      "end": 42.4,
+      "caption": "With the fields extracted, the app applies its rules and rates batch 1042 as Good, with the reason written underneath. Then it shows the matched batch record. The match is strong, on batch, PO number, PO line and plant."
+    },
+    {
+      "title": "A worse batch",
+      "start": 42.4,
+      "end": 53.8,
+      "caption": "Now I switch to batch 1044. Same steps, but this time the status is Poor. The reasons are listed: the tier is poor, total defects are above the poor-quality threshold, and the appearance average is below the preferred level."
+    },
+    {
+      "title": "Farms and images",
+      "start": 53.8,
+      "end": 73.1,
+      "caption": "One batch is checked, so I look wider. The farm tab compares low-scoring batches with stronger ones from the same farm and plant. Here the gap is 27.5 points. The last tab is for classifying defect images from a folder of reports."
+    }
+  ]
+}

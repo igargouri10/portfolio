@@ -1,0 +1,53 @@
+{
+ "premise": "A home cook in Phoenix wants a week of dinners that fits a 70 dollar budget, priced at her own supermarket.",
+ "parts": [
+  {
+   "title": "The problem",
+   "start": 0.0,
+   "end": 11.7,
+   "caption": "I want a week of dinners that fits my budget, priced at my own supermarket, not guessed. I open Kitchen Guide on my phone. It promises a week of dinners, one shopping list and real prices, in three steps."
+  },
+  {
+   "title": "ZIP and store",
+   "start": 11.7,
+   "end": 26.4,
+   "caption": "So I tap plan my week. First comes my ZIP code. The app lists nearby Fry's stores, nearest first, and I pick mine. Then it asks how many people, two, and which nights I cook."
+  },
+  {
+   "title": "Budget and mood",
+   "start": 26.4,
+   "end": 40.0,
+   "caption": "Next the money. I type seventy dollars as my weekly budget, then pick budget friendly and comfort food as the mood. The planner uses these answers to choose dinners that fit."
+  },
+  {
+   "title": "Building the week",
+   "start": 40.0,
+   "end": 49.6,
+   "caption": "Last, no dietary limits, and I have a stovetop and an oven. I tap build my week. The app says what it does: prices every ingredient at my store, matches dinners to my answers, and builds one list."
+  },
+  {
+   "title": "My priced week",
+   "start": 49.6,
+   "end": 67.6,
+   "caption": "My week is ready: six dinners for two, and the estimated shopping cost is 60 dollars 40, comfortably under my 70 dollar budget. Each dinner shows its own ingredient cost, and any night can be swapped with one tap."
+  },
+  {
+   "title": "Cooking for more",
+   "start": 67.6,
+   "end": 86.6,
+   "caption": "Now I open the first dinner, lablabi, a chickpea soup. Friends are coming, so I raise the servings from two to five and every ingredient amount rescales. Below, cook mode walks me through it step by step."
+  },
+  {
+   "title": "One shopping list",
+   "start": 86.6,
+   "end": 107.8,
+   "caption": "Back on my week, I open the shopping list: thirty-two items for about 60 dollars 40 at my store. Everything is grouped by aisle, with pack size and price, and I tick items off as I shop."
+  },
+  {
+   "title": "Prices down the street",
+   "start": 107.8,
+   "end": 129.8,
+   "caption": "Is my store the cheapest? On grocery prices, my ZIP shows eight stores nearby. I search eggs, and the live comparison shows 2 dollars 79 at the 20th Street store, 60 cents under the priciest."
+  }
+ ]
+}

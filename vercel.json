@@ -2,6 +2,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    { "source": "/reels", "destination": "/", "permanent": false },
     { "source": "/", "has": [{ "type": "query", "key": "role", "value": "analyst" }], "destination": "/data-analyst", "permanent": false },
     { "source": "/", "has": [{ "type": "query", "key": "role", "value": "engineer" }], "destination": "/data-engineer", "permanent": false }
   ]

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice studio</title>
+<style>
+  body { font: 15px/1.45 system-ui, sans-serif; margin: 0; background: #0C0D11; color: #EEF0F5; }
+  header { position: sticky; top: 0; z-index: 2; padding: 14px 20px; background: #050608; border-bottom: 1px solid #222; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; } header p { margin: 0; color: #7F8493; font-size: 13px; }
+  main { max-width: 980px; margin: 0 auto; padding: 8px 20px 80px; }
+  h2 { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: #E9B77A; margin: 28px 0 8px; }
+  .row { display: grid; grid-template-columns: 200px 1fr auto; gap: 16px; padding: 14px; margin: 8px 0; border-radius: 14px; background: #14151b; align-items: start; }
+  .row.done { box-shadow: inset 3px 0 0 #9FE3B4; }
+  .row.rec { box-shadow: inset 3px 0 0 #ff5a5a; }
+  video { width: 200px; aspect-ratio: 16/9; background: #000; border-radius: 8px; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 64px; background: #0C0D11; color: #EEF0F5; border: 1px solid #2a2c36; border-radius: 8px; padding: 8px; font: inherit; font-size: 17px; }
+  .meta { color: #7F8493; font-size: 12px; margin-top: 4px; }
+  .meta b { color: #EEF0F5; font-weight: 600; } .warn { color: #ffb547; }
+  .btns { display: grid; gap: 6px; } button { font: inherit; font-size: 13px; padding: 7px 14px; border-radius: 999px; border: 0; cursor: pointer; background: #2a2c36; color: #EEF0F5; }
+  button.rec { background: #ff5a5a; color: #fff; } button:disabled { opacity: .4; cursor: default; }
+  .title { font-weight: 600; margin-bottom: 4px; }
+  @media (max-width: 760px) { .row { grid-template-columns: 1fr; } video { width: 100%; } }
+</style></head>
+<body>
+<header><h1>Voice studio</h1><p>Read each line while the clip plays. Record stops by itself at the end of the clip (or press Stop). Takes are saved to this repo on your machine.</p><p id="count"></p></header>
+<main id="list"></main>
+<script type="module">
+import { PROJECTS } from '/site/data.mjs';
+import { clipsFor } from '/site/clips.mjs';
+const list = document.getElementById('list');
+let reg = await (await fetch('/api/registry')).json();
+let stream = null, current = null;
+const spoken = JSON.parse(localStorage.getItem('studio-scripts') || '{}');
+const words = (t) => t.trim().split(/\s+/).filter(Boolean).length;
+
+for (const [id, p] of Object.entries(PROJECTS)) {
+  const clips = clipsFor(id).filter((c) => c.cinematic);
+  if (!clips.length) continue;
+  list.insertAdjacentHTML('beforeend', `<h2>${p.title}</h2>`);
+  for (const c of clips) {
+    const dur = c.end - c.start;
+    const row = document.createElement('div'); row.className = 'row'; row.dataset.key = c.key;
+    row.innerHTML = `<video muted playsinline preload="none" data-src="/${c.video}"></video>
+      <div><div class="title">${c.title} <span class="meta">${dur.toFixed(0)} s clip</span></div>
+        <textarea>${(spoken[c.key] ?? c.caption).replace(/</g, '&lt;')}</textarea>
+        <div class="meta"><span class="words"></span> <span class="take"></span></div></div>
+      <div class="btns"><button class="pre">Watch clip</button><button class="rec">● Record</button><button class="play" disabled>Play take</button><button class="del" disabled>Delete take</button></div>`;
+    list.append(row);
+    const v = row.querySelector('video'), ta = row.querySelector('textarea'), take = row.querySelector('.take'), wd = row.querySelector('.words');
+    const btn = (s) => row.querySelector(s);
+    const refresh = () => {
+      const n = words(ta.value); wd.innerHTML = `<b>${n}</b> words, about <b>${(n / 2.6).toFixed(0)} s</b> spoken`;
+      const s = reg[c.key];
+      row.classList.toggle('done', !!s);
+      take.innerHTML = s ? `· take saved: <b>${s} s</b>${s > dur + 1.5 ? ' <span class="warn">longer than the clip; the picture will hold on the last frame</span>' : ''}` : '';
+      btn('.play').disabled = btn('.del').disabled = !s;
+    };
+    ta.addEventListener('input', () => { spoken[c.key] = ta.value; localStorage.setItem('studio-scripts', JSON.stringify(spoken)); refresh(); });
+    const run = async (rec) => {
+      if (!v.src) v.src = v.dataset.src;
+      if (v.readyState < 1) await new Promise((ok) => v.addEventListener('loadedmetadata', ok, { once: true }));
+      v.currentTime = c.start; await v.play();
+      const stop = () => { v.pause(); };
+      const t = setInterval(() => { if (v.currentTime >= c.end) { clearInterval(t); stop(); v.dispatchEvent(new Event('clipend')); } }, 80);
+      return () => { clearInterval(t); stop(); };
+    };
+    btn('.pre').onclick = () => run(false);
+    btn('.play').onclick = () => new Audio(`/walkthroughs/audio/${c.key}.m4a?${Date.now()}`).play();
+    btn('.del').onclick = async () => { await fetch(`/api/audio?key=${c.key}`, { method: 'DELETE' }); delete reg[c.key]; refresh(); };
+    btn('.rec').onclick = async () => {
+      const b = btn('.rec');
+      if (current) { current(); return; }
+      stream ||= await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      for (const n of [3, 2, 1]) { b.textContent = String(n); await new Promise((ok) => setTimeout(ok, 700)); }
+      const chunks = [], mr = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+      mr.ondataavailable = (e) => chunks.push(e.data);
+      row.classList.add('rec'); b.textContent = '■ Stop';
+      mr.start(); const stopClip = await run(true);
+      const finish = () => { if (mr.state !== 'inactive') mr.stop(); stopClip(); current = null; };
+      current = finish; v.addEventListener('clipend', () => setTimeout(finish, 600), { once: true });
+      await new Promise((ok) => { mr.onstop = ok; });
+      row.classList.remove('rec'); b.textContent = '● Record'; b.disabled = true; take.textContent = '· saving…';
+      const r = await fetch(`/api/audio?key=${c.key}`, { method: 'POST', body: new Blob(chunks, { type: 'audio/webm' }) });
+      reg = await (await fetch('/api/registry')).json(); b.disabled = false; refresh();
+      if (!r.ok) take.textContent = '· save failed: ' + (await r.text());
+      document.getElementById('count').textContent = `${Object.keys(reg).length} takes saved`;
+    };
+    refresh();
+  }
+}
+document.getElementById('count').textContent = `${Object.keys(reg).length} takes saved`;
+</script></body></html>
