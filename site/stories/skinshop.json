@@ -1,0 +1,53 @@
+{
+ "premise": "Amel, a shopper in Tunisia, opens SkinShop on her phone, wants her beauty products in Arabic, and pays cash on delivery while the shop staff watch the order arrive.",
+ "parts": [
+  {
+   "title": "Opening the shop",
+   "start": 0.6,
+   "end": 8.5,
+   "caption": "I want to order skin care from a shop in Tunisia, on my phone. SkinShop opens in French with prices in dinars, and a rewards banner right under the hero."
+  },
+  {
+   "title": "Switching to Arabic",
+   "start": 8.5,
+   "end": 18.9,
+   "caption": "French is the default, but I prefer Arabic. One tap on the language menu and the whole page flips right to left, menus, filters and product cards included."
+  },
+  {
+   "title": "Browsing the catalogue",
+   "start": 18.9,
+   "end": 31.1,
+   "caption": "Now I switch to English so you can read along, and browse the catalogue. There are filters by brand, area and type, and each product shows its price, delivery terms and sourcing time."
+  },
+  {
+   "title": "Filling the bag",
+   "start": 31.1,
+   "end": 44.2,
+   "caption": "I like the face cleanser, so I raise the quantity to two and add it to the bag. Then I add the hair shampoo, and the bag counter goes to three."
+  },
+  {
+   "title": "Seeing the delivery cost",
+   "start": 44.2,
+   "end": 52,
+   "caption": "In the bag I ask for a quote. The server prices everything again: fifty nine dinars of products plus eight dinars delivery, sixty seven dinars in total."
+  },
+  {
+   "title": "Delivery details",
+   "start": 52,
+   "end": 65.6,
+   "caption": "I continue as a guest, no account needed. I type a demo name, email, phone, address and city, then go to the review step."
+  },
+  {
+   "title": "Cash on delivery",
+   "start": 65.6,
+   "end": 76.3,
+   "caption": "The review shows cash on delivery as the only payment method, nothing is charged now. I confirm, and I get an order reference with the status awaiting sourcing."
+  },
+  {
+   "title": "Staff see the order",
+   "start": 76.3,
+   "end": 91.9,
+   "caption": "On the other side, staff sign in to a separate admin area. The overview counts five open orders, and the orders list shows my new one with the customer name, ready for sourcing."
+  }
+ ]
+}
