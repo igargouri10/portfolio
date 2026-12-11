@@ -4,6 +4,9 @@ import { readFile, writeFile, mkdir, access } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PROJECTS, ROLES, LINKS, STATUS, PAPERS } from '../site/data.mjs';
+import { DIAGRAMS } from '../site/diagrams.mjs';
+import { diagramSvg } from '../site/diagram-svg.mjs';
+import { slug, initials, clipsFor, mmss } from '../site/clips.mjs';
 
 const HERE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://ismail-gargouri.vercel.app';
@@ -126,7 +129,33 @@ export async function buildPages({ root = HERE, out = root, roles = ROLES } = {}
   return written;
 }
 
+// One profile page per project: p/<repo>/index.html. Each project is an "account" with reels and diagrams.
+export async function buildProjectPages({ out = HERE } = {}) {
+  const tpl = await readFile(join(HERE, 'templates/project.html'), 'utf8');
+  const written = [];
+  const ids = Object.keys(PROJECTS);
+  for (const id of ids) {
+    const p = PROJECTS[id], clips = clipsFor(id), d = DIAGRAMS[id];
+    const links = [];
+    if (p.live) links.push(`<a class="btn" href="${esc(p.live)}" rel="noopener">Live site</a>`);
+    links.push(`<a class="btn" href="${GH}/${esc(p.repo)}" rel="noopener">Code</a>`);
+    if (p.paper) links.push(`<a class="btn" href="${esc(p.paper)}" rel="noopener">Paper</a>`);
+    const tiles = clips.map((c, i) => `            <li><a class="tile" href="/${esc(c.video)}" data-video="/${esc(c.video)}" data-poster="/${esc(c.poster)}" data-title="${esc(c.title)}"><img src="/${esc(c.poster)}" alt="" width="1280" height="720" loading="lazy"><span class="dur">${mmss(c.seconds)}</span><span class="cap">${esc(c.title)}</span></a></li>`).join('\n');
+    const diagrams = d
+      ? `          <figure class="diagram"><figcaption class="caption">${esc(d.kind)} · draft</figcaption>${diagramSvg(d)}<p class="note">Drawn from the project's stack and description. To be verified against the code.</p></figure>`
+      : '          <p class="note">No diagram yet.</p>';
+    written.push(await write(join(out, 'p', slug(id), 'index.html'), fill(tpl, {
+      handle: slug(id), title: p.title, text: p.text, description: p.text.slice(0, 200), hue: String((ids.indexOf(id) * 47 + 20) % 360),
+      url: `${SITE}/p/${slug(id)}`, image: `${SITE}/${p.poster}`, initials: initials(id),
+      clipCount: String(clips.length), diagramCount: String(d ? 1 : 0), stackCount: String(p.stack.length),
+      results: p.results ? `          <p class="results">${esc(p.results)}</p>\n` : '',
+      stack: p.stack.map((x) => `<li>${esc(x)}</li>`).join(''), links: links.join(' '), tiles, diagrams,
+    })));
+  }
+  return written;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const files = await buildPages();
+  const files = [...await buildPages(), ...await buildProjectPages()];
   console.log(files.map((f) => f.replace(HERE + '/', '')).join('\n'));
 }

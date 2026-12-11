@@ -4,7 +4,7 @@ import { mkdtemp, readFile, cp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildPages } from '../scripts/build-pages.mjs';
+import { buildPages, buildProjectPages } from '../scripts/build-pages.mjs';
 import { ROLES, LINKS, PROJECTS } from '../site/data.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -133,4 +133,19 @@ test('.vercelignore hides internals but keeps every runtime path', async () => {
   for (const f of await readdir(join(ROOT, 'js'))) if (/\.m?js$/.test(f)) for (const r of refs(await readFile(join(ROOT, 'js', f), 'utf8'))) runtime.add(r);
   for (const p of runtime) assert.ok(!hidden(p), `${p} is needed at runtime but ignored`);
   assert.ok(out);
+});
+
+test('every project has a profile page with its clips and diagram', async () => {
+  const out = await mkdtemp(join(tmpdir(), 'proj-'));
+  const files = await buildProjectPages({ out });
+  assert.equal(files.length, Object.keys(PROJECTS).length);
+  for (const [id, p] of Object.entries(PROJECTS)) {
+    const html = await readFile(join(out, 'p', p.repo, 'index.html'), 'utf8');
+    assert.ok(html.includes(`href="/${p.video}"`), `${id} reel tile`);
+    assert.ok(html.includes(`href="https://github.com/igargouri10/${p.repo}"`), `${id} code link`);
+    assert.match(html, /<svg viewBox/, `${id} diagram`);
+    assert.ok(html.includes(`href="/reels#${p.repo}"`), `${id} back link`);
+    const committed = await readFile(join(ROOT, 'p', p.repo, 'index.html'), 'utf8');
+    assert.equal(html, committed, `p/${p.repo} is stale: run npm run pages`);
+  }
 });

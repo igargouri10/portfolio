@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>@{{handle}} — {{title}} · Ismail Gargouri</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="#E8E7E3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ismail Gargouri">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="{{image}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{{url}}">
+<link rel="stylesheet" href="/css/reels.css">
+</head>
+<body class="proj" style="--h:{{hue}}">
+<div class="stage">
+  <aside class="side side-left">
+    <p class="eyebrow">Project profile</p>
+    <p class="lede">Part of Ismail Gargouri's portfolio. Each project is an account: reels of its key features, and its diagrams.</p>
+    <p class="links"><a href="/reels#{{handle}}">← Back to the feed</a></p>
+  </aside>
+
+  <main class="phone" aria-label="Project profile">
+    <div class="bezel">
+      <div class="page" id="page">
+        <a class="back" href="/reels#{{handle}}" aria-label="Back to the feed">‹ Feed</a>
+        <header class="p-head">
+          <div class="p-top">
+            <span class="av av-me" aria-hidden="true">{{initials}}</span>
+            <ul class="stats"><li><b>{{clipCount}}</b>reels</li><li><b>{{diagramCount}}</b>diagrams</li><li><b>{{stackCount}}</b>tools</li></ul>
+          </div>
+          <h1>{{title}}</h1>
+          <p class="role">@{{handle}}</p>
+          <p class="bio">{{text}}</p>
+{{{results}}}          <ul class="chips light">{{{stack}}}</ul>
+          <p class="p-btns">{{{links}}}</p>
+        </header>
+        <div class="tabs" role="tablist" aria-label="Profile sections">
+          <button type="button" role="tab" id="t-reels" aria-controls="tab-reels" aria-selected="true">Reels</button>
+          <button type="button" role="tab" id="t-diagrams" aria-controls="tab-diagrams" aria-selected="false">Diagrams</button>
+        </div>
+        <section class="tabpanel" id="tab-reels" role="tabpanel" aria-labelledby="t-reels">
+          <ul class="grid">
+{{{tiles}}}
+          </ul>
+        </section>
+        <section class="tabpanel" id="tab-diagrams" role="tabpanel" aria-labelledby="t-diagrams">
+{{{diagrams}}}
+        </section>
+      </div>
+      <div class="player" id="player" role="dialog" aria-modal="true" aria-label="Reel" hidden>
+        <video id="p-video" playsinline loop muted controls></video>
+        <div class="p-bar"><p id="p-title"></p><button type="button" id="p-close">Close</button></div>
+      </div>
+    </div>
+  </main>
+  <aside class="side side-right"></aside>
+</div>
+<script type="module" src="/js/project.js"></script>
+</body>
+</html>

@@ -51,6 +51,25 @@ export async function run() {
     await page.locator('.card-link').first().waitFor({ timeout: 10000 });
     await page.waitForTimeout(500);
   }]);
+  cases.push(['/reels (home)', async (page) => {
+    await page.goto(`${server.url}/reels`);
+    await page.locator('.reel').first().waitFor({ timeout: 10000 });
+    await page.waitForTimeout(800);
+  }]);
+  cases.push(['/reels (phone)', async (page) => {
+    await page.goto(`${server.url}/reels`);
+    await page.locator('.reel').first().waitFor({ timeout: 10000 });
+    await page.waitForTimeout(800);
+  }, { viewport: { width: 390, height: 844 } }]);
+  cases.push(['/p/kitchen-guide (reels tab)', async (page) => {
+    await page.goto(`${server.url}/p/kitchen-guide`);
+    await page.waitForTimeout(500);
+  }]);
+  cases.push(['/p/kitchen-guide (diagrams tab)', async (page) => {
+    await page.goto(`${server.url}/p/kitchen-guide`);
+    await page.getByRole('tab', { name: 'Diagrams' }).click();
+    await page.waitForTimeout(300);
+  }]);
   cases.push(['/data-analyst (phone)', async (page) => {
     await page.goto(`${server.url}/data-analyst`);
     await settle(page, () => document.readyState === 'complete');

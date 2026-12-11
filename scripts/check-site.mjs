@@ -351,6 +351,35 @@ export const checks = [
       });
     }
   }],
+  ['reels: profile, every project reel, profile page, player', async (ctx) => {
+    await withPage(ctx, { context: { viewport: { width: 1280, height: 900 } } }, async (page, errors) => {
+      await page.goto(`${ctx.url}/reels`);
+      await page.locator('.reel').first().waitFor({ timeout: 10000 });
+      assert((await page.locator('#profile h1').textContent()) === 'Ismail Gargouri', 'profile header');
+      assert((await page.locator('.hl button').count()) === IDS.length, 'highlight circles');
+      assert((await page.locator('.reel').count()) === IDS.length, 'reel count');
+      for (let i = 0; i < IDS.length; i++) {
+        const acct = page.locator('.reel').nth(i).locator('a.acct');
+        assert((await acct.getAttribute('href')) === `/p/${PROJECTS[IDS[i]].repo}`, `reel ${i} profile link`);
+        assert((await page.locator('.reel video').nth(i).getAttribute('data-src')) === VIDEOS[i], `reel ${i} video`);
+      }
+      assert(await page.locator('#cta a[href*="linkedin"]').count() === 1, 'CTA LinkedIn');
+      assert(await page.locator('#cta a[href$=".pdf"]').count() === 3, 'CTA resumes');
+      // first reel autoplays once in view
+      await page.locator('.hl button').first().click();
+      await page.waitForFunction(() => { const v = document.querySelector('.reel video'); return v && !v.paused && v.currentTime > 0; }, null, { timeout: 8000 });
+      await page.locator('.reel').first().locator('a.acct').click();
+      await page.waitForURL((u) => new URL(u).pathname === `/p/${PROJECTS[IDS[0]].repo}`, { timeout: 3000 });
+      await page.locator('a.tile').first().click();
+      await page.locator('#player').waitFor({ state: 'visible', timeout: 3000 });
+      await page.waitForFunction(() => { const v = document.querySelector('#p-video'); return v && !v.paused && v.currentTime > 0; }, null, { timeout: 8000 });
+      await page.keyboard.press('Escape');
+      await page.locator('#player').waitFor({ state: 'hidden', timeout: 3000 });
+      await page.getByRole('tab', { name: 'Diagrams' }).click();
+      assert(await page.locator('#tab-diagrams svg').isVisible(), 'diagram hidden');
+      assert(errors.length === 0, `console errors: ${errors.join(' | ')}`);
+    });
+  }],
   ['arrows leave a focused top-bar link alone (desk)', async (ctx) => {
     await withPage(ctx, { context: DESK }, async (page) => {
       await openDesk(page, ctx.url, 'data-analyst');

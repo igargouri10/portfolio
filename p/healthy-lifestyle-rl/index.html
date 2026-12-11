@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>@healthy-lifestyle-rl — Safe recommendations with reinforcement learning · Ismail Gargouri</title>
+<meta name="description" content="A simulated 60-day nutrition, sleep and activity planner. DQN and PPO agents learn adjustments; a safety layer clips anything unsafe. Research simulation, not medical advice.">
+<meta name="theme-color" content="#E8E7E3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ismail Gargouri">
+<meta property="og:title" content="Safe recommendations with reinforcement learning">
+<meta property="og:description" content="A simulated 60-day nutrition, sleep and activity planner. DQN and PPO agents learn adjustments; a safety layer clips anything unsafe. Research simulation, not medical advice.">
+<meta property="og:url" content="https://ismail-gargouri.vercel.app/p/healthy-lifestyle-rl">
+<meta property="og:image" content="https://ismail-gargouri.vercel.app/walkthroughs/healthy-lifestyle-rl.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://ismail-gargouri.vercel.app/p/healthy-lifestyle-rl">
+<link rel="stylesheet" href="/css/reels.css">
+</head>
+<body class="proj" style="--h:114">
+<div class="stage">
+  <aside class="side side-left">
+    <p class="eyebrow">Project profile</p>
+    <p class="lede">Part of Ismail Gargouri's portfolio. Each project is an account: reels of its key features, and its diagrams.</p>
+    <p class="links"><a href="/reels#healthy-lifestyle-rl">← Back to the feed</a></p>
+  </aside>
+
+  <main class="phone" aria-label="Project profile">
+    <div class="bezel">
+      <div class="page" id="page">
+        <a class="back" href="/reels#healthy-lifestyle-rl" aria-label="Back to the feed">‹ Feed</a>
+        <header class="p-head">
+          <div class="p-top">
+            <span class="av av-me" aria-hidden="true">SR</span>
+            <ul class="stats"><li><b>1</b>reels</li><li><b>1</b>diagrams</li><li><b>6</b>tools</li></ul>
+          </div>
+          <h1>Safe recommendations with reinforcement learning</h1>
+          <p class="role">@healthy-lifestyle-rl</p>
+          <p class="bio">A simulated 60-day nutrition, sleep and activity planner. DQN and PPO agents learn adjustments; a safety layer clips anything unsafe. Research simulation, not medical advice.</p>
+          <ul class="chips light"><li>Python</li><li>Gymnasium</li><li>PyTorch</li><li>Stable-Baselines3</li><li>Optuna</li><li>ONNX</li></ul>
+          <p class="p-btns"><a class="btn" href="https://igargouri10.github.io/healthy-lifestyle-rl/" rel="noopener">Live site</a> <a class="btn" href="https://github.com/igargouri10/healthy-lifestyle-rl" rel="noopener">Code</a></p>
+        </header>
+        <div class="tabs" role="tablist" aria-label="Profile sections">
+          <button type="button" role="tab" id="t-reels" aria-controls="tab-reels" aria-selected="true">Reels</button>
+          <button type="button" role="tab" id="t-diagrams" aria-controls="tab-diagrams" aria-selected="false">Diagrams</button>
+        </div>
+        <section class="tabpanel" id="tab-reels" role="tabpanel" aria-labelledby="t-reels">
+          <ul class="grid">
+            <li><a class="tile" href="/walkthroughs/healthy-lifestyle-rl.mp4" data-video="/walkthroughs/healthy-lifestyle-rl.mp4" data-poster="/walkthroughs/healthy-lifestyle-rl.jpg" data-title="Full walkthrough"><img src="/walkthroughs/healthy-lifestyle-rl.jpg" alt="" width="1280" height="720" loading="lazy"><span class="dur">1:04</span><span class="cap">Full walkthrough</span></a></li>
+          </ul>
+        </section>
+        <section class="tabpanel" id="tab-diagrams" role="tabpanel" aria-labelledby="t-diagrams">
+          <figure class="diagram"><figcaption class="caption">Learning loop · draft</figcaption><svg viewBox="0 0 340 312" role="img" aria-label="Learning loop diagram"><defs><marker id="ah" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" class="d-head"/></marker></defs><text class="d-label" x="8" y="17">SIMULATOR</text><rect class="d-node" x="8" y="24" width="324" height="44" rx="10"/><text class="d-text" x="170" y="50" text-anchor="middle">Gymnasium 60-day person</text><path class="d-arrow" d="M170 68 V96" marker-end="url(#ah)"/><text class="d-label" x="8" y="93">AGENTS</text><rect class="d-node" x="8" y="100" width="157" height="44" rx="10"/><text class="d-text" x="86.5" y="126" text-anchor="middle">DQN</text><path class="d-arrow" d="M86.5 144 V172" marker-end="url(#ah)"/><rect class="d-node" x="175" y="100" width="157" height="44" rx="10"/><text class="d-text" x="253.5" y="120" text-anchor="middle">PPO (Stable-Baselines3,</text><text class="d-text" x="253.5" y="132" text-anchor="middle">PyTorch)</text><path class="d-arrow" d="M253.5 144 V172" marker-end="url(#ah)"/><text class="d-label" x="8" y="169">GUARD</text><rect class="d-node" x="8" y="176" width="324" height="44" rx="10"/><text class="d-text" x="170" y="202" text-anchor="middle">Safety layer clips unsafe actions</text><path class="d-arrow" d="M170 220 V248" marker-end="url(#ah)"/><text class="d-label" x="8" y="245">DELIVERY</text><rect class="d-node" x="8" y="252" width="324" height="44" rx="10"/><text class="d-text" x="170" y="278" text-anchor="middle">ONNX model in the browser</text></svg><p class="note">Drawn from the project's stack and description. To be verified against the code.</p></figure>
+        </section>
+      </div>
+      <div class="player" id="player" role="dialog" aria-modal="true" aria-label="Reel" hidden>
+        <video id="p-video" playsinline loop muted controls></video>
+        <div class="p-bar"><p id="p-title"></p><button type="button" id="p-close">Close</button></div>
+      </div>
+    </div>
+  </main>
+  <aside class="side side-right"></aside>
+</div>
+<script type="module" src="/js/project.js"></script>
+</body>
+</html>
