@@ -36,3 +36,15 @@ CI runs all three on each pull request.
 ## Walkthrough recordings
 
 `scripts/record-*.mjs` record the project walkthrough videos into `walkthroughs/`.
+
+## Voice-over
+
+Reels play a voice-over when the viewer taps Sound, if a take exists for the clip. To record them in your own voice:
+
+```bash
+node scripts/voice-studio.mjs   # then open http://127.0.0.1:4180/studio
+```
+
+Each clip shows its caption as the script (editable). Press Record, read while the clip plays, and the take is trimmed,
+loudness-normalised and saved to `walkthroughs/audio/<repo>-<n>.m4a`; `site/audio.mjs` lists the takes. Commit both.
+Raw recordings stay in `walkthroughs/audio/raw/` (ignored by git). Needs ffmpeg and a microphone.

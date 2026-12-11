@@ -21,7 +21,11 @@ export function stageHtml(clip) {
 export function createStage(root, clip) {
   const video = root.querySelector('video'), plate = root.querySelector('.plate'), tilt = root.querySelector('.tilt');
   const dof = root.querySelector('.dof'), bar = root.querySelector('.bar i'), statB = root.querySelector('.stat b');
-  let active = false, raf = 0, t0 = 0, ready = false;
+  let active = false, raf = 0, t0 = 0, ready = false, muted = true, holding = false;
+  const voice = clip.audio ? new Audio('/' + clip.audio) : null; // optional voice-over, recorded with scripts/voice-studio.mjs
+  if (voice) { voice.preload = 'none'; voice.addEventListener('ended', () => { if (holding) restart(); }); }
+  const playVoice = () => { if (voice && !muted && active) { voice.currentTime = 0; voice.play().catch(() => {}); } };
+  function restart() { holding = false; video.currentTime = clip.start; restartText(); playVoice(); if (active) video.play().catch(() => {}); }
 
   function camera(t) {
     const S = clip.stops;
@@ -47,7 +51,10 @@ export function createStage(root, clip) {
     if (!active) return;
     raf = requestAnimationFrame(frame);
     if (!ready) return;
-    if (video.currentTime >= clip.end - 0.05) { video.currentTime = clip.start; restartText(); }
+    if (!holding && video.currentTime >= clip.end - 0.05) {
+      if (voice && !muted && !voice.paused && !voice.ended) { holding = true; video.pause(); } // let the voice finish
+      else restart();
+    }
     const t = Math.max(0, video.currentTime - clip.start);
     camera(t);
     bar.style.width = Math.min(100, t / (clip.end - clip.start) * 100) + '%';
@@ -63,16 +70,17 @@ export function createStage(root, clip) {
   camera(0);
   return {
     video, root,
-    activate(muted = true) {
-      active = true; video.muted = muted;
+    activate(m = true) {
+      active = true; muted = m; video.muted = true; holding = false; playVoice();
       if (!video.src) { video.src = video.dataset.src; video.preload = 'auto'; }
       if (video.readyState >= 1) { ready = true; video.currentTime = clip.start; restartText(); video.play().then(() => root.classList.remove('is-paused')).catch(() => root.classList.add('is-paused')); }
       else video.addEventListener('loadedmetadata', onMeta, { once: true });
       cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
     },
     preload() { if (!video.src) { video.src = video.dataset.src; video.preload = 'metadata'; } },
-    deactivate() { active = false; cancelAnimationFrame(raf); video.pause(); },
-    setMuted(m) { video.muted = m; },
+    deactivate() { active = false; holding = false; cancelAnimationFrame(raf); video.pause(); voice?.pause(); },
+    setMuted(m) { muted = m; video.muted = true; if (!voice) return; if (m) voice.pause(); else restart(); },
+    hasVoice: !!voice,
     toggle() { if (video.paused) { video.play(); root.classList.remove('is-paused'); } else { video.pause(); root.classList.add('is-paused'); } },
     resize() { camera(Math.max(0, video.currentTime - clip.start)); },
   };

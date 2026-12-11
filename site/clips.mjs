@@ -1,4 +1,5 @@
 // Reel clips per project. Until feature clips are cut, each project has its full walkthrough as one clip.
+import { AUDIO } from './audio.mjs';
 import { PROJECTS } from './data.mjs';
 
 const SECONDS = { kitchen: 58, elt: 57, lifestyle: 64, wardrobe: 70, dam3a: 117, skinshop: 50, potato: 51, curriculum: 45, youtube: 43, gradcam: 46, elmakina: 52 };
@@ -119,6 +120,6 @@ Object.assign(CINEMATIC, {
 
 // Attach cinematic clips (with the same poster and video as the project).
 for (const [id, list] of Object.entries(CINEMATIC)) {
-  PROJECTS[id].clips = list.map((c, i) => ({ ...c, n: i, video: PROJECTS[id].video, poster: PROJECTS[id].poster, seconds: Math.round(c.end - c.start), thumb: `walkthroughs/clips/${PROJECTS[id].repo}-${i + 1}.jpg`, cinematic: true }));
+  PROJECTS[id].clips = list.map((c, i) => ({ ...c, n: i, video: PROJECTS[id].video, poster: PROJECTS[id].poster, seconds: Math.round(c.end - c.start), thumb: `walkthroughs/clips/${PROJECTS[id].repo}-${i + 1}.jpg`, cinematic: true, key: `${PROJECTS[id].repo}-${i + 1}`, ...(AUDIO[`${PROJECTS[id].repo}-${i + 1}`] ? { audio: `walkthroughs/audio/${PROJECTS[id].repo}-${i + 1}.m4a`, audioSeconds: AUDIO[`${PROJECTS[id].repo}-${i + 1}`] } : {}) }));
 }
 export const isCinematic = (id) => !!PROJECTS[id].clips;

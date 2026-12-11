@@ -13,11 +13,12 @@ const TYPES = {
 
 async function isFile(p) { try { return (await stat(p)).isFile(); } catch { return false; } }
 
-export async function startServer({ port = 0 } = {}) {
+export async function startServer({ port = 0, extra } = {}) {
   const cfg = JSON.parse(await readFile(join(ROOT, 'vercel.json'), 'utf8'));
   const server = createServer(async (req, res) => {
     try {
       const u = new URL(req.url, 'http://localhost');
+      if (extra && (await extra(req, res, u)) === true) return;
       for (const r of cfg.redirects || []) {
         if (r.source !== u.pathname) continue;
         const ok = (r.has || []).every((h) => h.type !== 'query' || u.searchParams.get(h.key) === h.value);
