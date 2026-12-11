@@ -2,7 +2,8 @@
 import { PROJECTS, LINKS, STATUS } from '/site/data.mjs';
 import { DIAGRAMS } from '/site/diagrams.mjs';
 import { diagramSvg } from '/site/diagram-svg.mjs';
-import { slug, initials, clipsFor, mmss } from '/site/clips.mjs';
+import { slug, initials, clipsFor, mmss, isCinematic } from '/site/clips.mjs';
+import { stageHtml, createStage } from '/js/cinema.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const ids = Object.keys(PROJECTS);
@@ -41,7 +42,7 @@ const profile = `<section class="profile" id="profile" aria-label="Profile">
 </section>`;
 
 const reelsHtml = ids.map((id, i) => {
-  const p = PROJECTS[id], clip = clipsFor(id)[0];
+  const p = PROJECTS[id], clip = clipsFor(id)[0], cine = isCinematic(id);
   const links = [];
   if (p.live) links.push(`<a href="${esc(p.live)}" rel="noopener">Live</a>`);
   if (p.repo) links.push(`<a href="${GH}${esc(p.repo)}" rel="noopener">Code</a>`);
@@ -49,13 +50,13 @@ const reelsHtml = ids.map((id, i) => {
   return `<section class="reel" data-i="${i}" aria-label="${esc(p.title)}">
     <div class="bg" style="background-image:url(/${esc(clip.poster)})"></div>
     <a class="acct" href="/p/${slug(id)}"><span class="acct-l">${avatar(id)}<span><b>@${esc(slug(id))}</b><i>${esc(p.short || '')}</i></span></span><span class="acct-r">View profile</span></a>
-    <div class="clip"><video playsinline muted loop preload="none" poster="/${esc(clip.poster)}" data-src="/${esc(clip.video)}" aria-label="Walkthrough video of ${esc(p.title)}"></video><span class="bar"><i></i></span><span class="paused" aria-hidden="true">▶</span></div>
+    ${cine ? `<div class="cine-wrap">${stageHtml(clip)}</div>` : `<div class="clip"><video playsinline muted loop preload="none" poster="/${esc(clip.poster)}" data-src="/${esc(clip.video)}" aria-label="Walkthrough video of ${esc(p.title)}"></video><span class="bar"><i></i></span><span class="paused" aria-hidden="true"></span></div>`}
     <div class="rail">
       <button type="button" class="r-btn mute" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg><span>Sound</span></button>
       <button type="button" class="r-btn dia" aria-label="Diagram"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v3.5h11V15"/></svg><span>Diagram</span></button>
     </div>
     <div class="info">
-      <p class="num">${pad(i + 1)} / ${pad(ids.length)} · ${mmss(clip.seconds)}</p>
+      <p class="num">${pad(i + 1)} / ${pad(ids.length)} · ${mmss(clip.seconds)}${cine ? ` · ${esc(clip.title)}` : ''}</p>
       <h2>${esc(p.title)}</h2>
       <p class="text">${esc(p.results || p.text)}</p>
       <ul class="chips">${p.stack.slice(0, 4).map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
@@ -81,21 +82,23 @@ const cta = `<section class="cta" id="cta" aria-label="Get in touch">
 feed.innerHTML = profile + reelsHtml + cta;
 const reels = [...feed.querySelectorAll('.reel')];
 const videos = reels.map((r) => $('video', r));
+const stages = reels.map((r, i) => { const el = $('.cine', r); return el ? createStage(el, clipsFor(ids[i])[0]) : null; });
 $('#tot').textContent = pad(ids.length);
 $('#index').innerHTML = ids.map((id, i) => `<li><button type="button" data-go="${i}"><b>${pad(i + 1)}</b> ${esc(PROJECTS[id].short || PROJECTS[id].title)}</button></li>`).join('');
 
 function load(i) {
+  if (stages[i]) { stages[i].preload(); return; }
   const v = videos[i];
   if (v && !v.src && v.dataset.src) { v.src = v.dataset.src; v.preload = 'metadata'; }
 }
 function show(i) {
   if (i === cur) return;
   cur = i;
-  videos.forEach((v, k) => { if (k !== i) v.pause(); reels[k].classList.toggle('is-on', k === i); });
+  videos.forEach((v, k) => { if (k !== i) { if (stages[k]) stages[k].deactivate(); else v.pause(); } reels[k].classList.toggle('is-on', k === i); });
   for (const k of [i - 1, i, i + 1]) if (k >= 0 && k < ids.length) load(k);
   const v = videos[i];
-  v.muted = muted; v.currentTime = 0;
-  v.play().then(() => reels[i].classList.remove('is-paused')).catch(() => reels[i].classList.add('is-paused'));
+  if (stages[i]) stages[i].activate(muted);
+  else { v.muted = muted; v.currentTime = 0; v.play().then(() => reels[i].classList.remove('is-paused')).catch(() => reels[i].classList.add('is-paused')); }
   $('#cur').textContent = pad(i + 1);
   const html = diagramHtml(i);
   side.innerHTML = html; side.classList.toggle('empty', !html);
@@ -105,9 +108,11 @@ reels.forEach((r) => new IntersectionObserver((es) => {
   for (const e of es) if (e.isIntersecting) show(+r.dataset.i);
 }, { root: feed, threshold: 0.6 }).observe(r));
 
-for (const v of videos) {
+videos.forEach((v, i) => {
+  if (stages[i]) return;
   v.addEventListener('timeupdate', () => { const b = $('.bar i', v.parentElement); if (b && v.duration) b.style.width = (v.currentTime / v.duration * 100) + '%'; });
-}
+});
+addEventListener('resize', () => stages.forEach((st) => st && st.resize()));
 feed.addEventListener('click', (e) => {
   const g = e.target.closest('[data-go]');
   if (g) { goto(+g.dataset.go); return; }
@@ -118,6 +123,7 @@ feed.addEventListener('click', (e) => {
   if (e.target.closest('.mute')) { setMuted(!muted); return; }
   if (e.target.closest('.dia')) { openSheet(); return; }
   if (e.target.closest('a')) return;
+  if (e.target.closest('.cine')) { stages[+r.dataset.i].toggle(); return; }
   if (e.target.closest('.clip')) {
     if (v.paused) { v.play(); r.classList.remove('is-paused'); } else { v.pause(); r.classList.add('is-paused'); }
   }
@@ -125,6 +131,7 @@ feed.addEventListener('click', (e) => {
 function setMuted(m) {
   muted = m;
   videos.forEach((v) => { v.muted = m; });
+  stages.forEach((st) => st && st.setMuted(m));
   for (const b of feed.querySelectorAll('.mute')) { b.setAttribute('aria-pressed', String(!m)); b.classList.toggle('is-sound', !m); }
 }
 

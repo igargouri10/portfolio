@@ -15,6 +15,8 @@ for (const w of [400, 600, 700]) {
   copy(`@fontsource/inter/files/inter-latin-${w}-normal.woff2`, `inter/inter-latin-${w}-normal.woff2`);
 }
 copy('@fontsource/inter/LICENSE', 'inter/LICENSE');
+for (const w of [300, 400]) copy(`@fontsource/outfit/files/outfit-latin-${w}-normal.woff2`, `outfit/outfit-latin-${w}-normal.woff2`);
+copy('@fontsource/outfit/LICENSE', 'outfit/LICENSE');
 
 // RoundedBoxGeometry addon, re-pointed at the vendored build (no import map needed).
 const addon = path.join(root, 'vendor', 'three-rounded-box.js');

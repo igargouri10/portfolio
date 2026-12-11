@@ -372,7 +372,7 @@ export const checks = [
       await page.waitForURL((u) => new URL(u).pathname === `/p/${PROJECTS[IDS[0]].repo}`, { timeout: 3000 });
       await page.locator('a.tile').first().click();
       await page.locator('#player').waitFor({ state: 'visible', timeout: 3000 });
-      await page.waitForFunction(() => { const v = document.querySelector('#p-video'); return v && !v.paused && v.currentTime > 0; }, null, { timeout: 8000 });
+      await page.waitForFunction(() => { const v = document.querySelector('#p-stage video'); return v && !v.paused && v.currentTime > 0; }, null, { timeout: 8000 });
       await page.keyboard.press('Escape');
       await page.locator('#player').waitFor({ state: 'hidden', timeout: 3000 });
       await page.getByRole('tab', { name: 'Diagrams' }).click();

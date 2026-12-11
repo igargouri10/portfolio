@@ -140,7 +140,7 @@ export async function buildProjectPages({ out = HERE } = {}) {
     if (p.live) links.push(`<a class="btn" href="${esc(p.live)}" rel="noopener">Live site</a>`);
     links.push(`<a class="btn" href="${GH}/${esc(p.repo)}" rel="noopener">Code</a>`);
     if (p.paper) links.push(`<a class="btn" href="${esc(p.paper)}" rel="noopener">Paper</a>`);
-    const tiles = clips.map((c, i) => `            <li><a class="tile" href="/${esc(c.video)}" data-video="/${esc(c.video)}" data-poster="/${esc(c.poster)}" data-title="${esc(c.title)}"><img src="/${esc(c.poster)}" alt="" width="1280" height="720" loading="lazy"><span class="dur">${mmss(c.seconds)}</span><span class="cap">${esc(c.title)}</span></a></li>`).join('\n');
+    const tiles = clips.map((c, i) => `            <li><a class="tile" href="/${esc(c.video)}" data-id="${id}" data-n="${i}" data-video="/${esc(c.video)}" data-poster="/${esc(c.poster)}" data-title="${esc(c.title)}"><img src="/${esc(c.thumb || c.poster)}" alt="" width="360" height="${c.thumb ? 640 : 202}" loading="lazy"><span class="dur">${mmss(c.seconds)}</span><span class="cap">${esc(c.title)}</span></a></li>`).join('\n');
     const diagrams = d
       ? `          <figure class="diagram"><figcaption class="caption">${esc(d.kind)} · draft</figcaption>${diagramSvg(d)}<p class="note">Drawn from the project's stack and description. To be verified against the code.</p></figure>`
       : '          <p class="note">No diagram yet.</p>';

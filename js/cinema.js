@@ -1,0 +1,78 @@
+// Virtual camera over a walkthrough video, after the haelith reel: the video plays inside a 4:5 stage, the camera
+// glides between stops (pan, zoom, small 3D tilt), a masked blur fakes shallow depth of field, a vignette frames it,
+// the caption resolves word by word and a stat counts up. Camera state is a pure function of the video's time.
+import { STAGE_ASPECT } from '/site/clips.mjs';
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const ease = (t) => t * t * (3 - 2 * t);
+const lerp = (a, b, t) => a + (b - a) * t;
+
+export function stageHtml(clip) {
+  const words = clip.caption.split(' ').map((w, i) => `<span style="--d:${i * 55}ms">${esc(w)}</span>`).join(' ');
+  return `<div class="cine" data-n="${clip.n}">
+    <div class="cam"><div class="tilt"><div class="plate"><video playsinline muted preload="none" poster="/${esc(clip.poster)}" data-src="/${esc(clip.video)}" aria-label="${esc(clip.title)}"></video></div></div></div>
+    <div class="dof" aria-hidden="true"></div><div class="vig" aria-hidden="true"></div>
+    ${clip.stat ? `<div class="stat" aria-hidden="true"><b data-n="${clip.stat.n}" data-suffix="${esc(clip.stat.suffix || '')}">0${esc(clip.stat.suffix || '')}</b><span>${esc(clip.stat.label)}</span></div>` : ''}
+    <p class="cine-cap">${words}</p>
+    <span class="bar"><i></i></span><span class="paused" aria-hidden="true">▶</span>
+  </div>`;
+}
+
+export function createStage(root, clip) {
+  const video = root.querySelector('video'), plate = root.querySelector('.plate'), tilt = root.querySelector('.tilt');
+  const dof = root.querySelector('.dof'), bar = root.querySelector('.bar i'), statB = root.querySelector('.stat b');
+  let active = false, raf = 0, t0 = 0, ready = false;
+
+  function camera(t) {
+    const S = clip.stops;
+    let a = S[0], b = S[0], k = 0;
+    for (let i = 0; i < S.length; i++) {
+      if (t >= S[i].t) { a = S[i]; b = S[i + 1] || S[i]; }
+    }
+    if (b !== a) k = ease(Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))));
+    const W = root.clientWidth, H = W / STAGE_ASPECT;
+    const w = lerp(a.w, b.w, k), cx = lerp(a.cx, b.cx, k), cy = lerp(a.cy, b.cy, k);
+    const s = W / w;
+    plate.style.transform = `translate(${W / 2 - cx * s}px, ${H / 2 - cy * s}px) scale(${s})`;
+    tilt.style.transform = `rotateX(${lerp(a.tilt[0], b.tilt[0], k)}deg) rotateY(${lerp(a.tilt[1], b.tilt[1], k)}deg) scale(1.05)`;
+    dof.style.setProperty('--fx', lerp(a.focus[0], b.focus[0], k) * 100 + '%');
+    dof.style.setProperty('--fy', lerp(a.focus[1], b.focus[1], k) * 100 + '%');
+  }
+  function restartText() {
+    root.classList.remove('go'); void root.offsetWidth; root.classList.add('go');
+    t0 = performance.now();
+  }
+  function frame(now) {
+    if (!active) return;
+    raf = requestAnimationFrame(frame);
+    if (!ready) return;
+    if (video.currentTime >= clip.end - 0.05) { video.currentTime = clip.start; restartText(); }
+    const t = Math.max(0, video.currentTime - clip.start);
+    camera(t);
+    bar.style.width = Math.min(100, t / (clip.end - clip.start) * 100) + '%';
+    if (statB) {
+      const e = Math.min(1, (now - t0) / 1100), n = +statB.dataset.n;
+      statB.textContent = Math.round(n * (1 - (1 - e) ** 3)) + statB.dataset.suffix;
+    }
+  }
+  function onMeta() {
+    ready = true; video.currentTime = clip.start; camera(0); restartText();
+    if (active) video.play().then(() => root.classList.remove('is-paused')).catch(() => root.classList.add('is-paused'));
+  }
+  camera(0);
+  return {
+    video, root,
+    activate(muted = true) {
+      active = true; video.muted = muted;
+      if (!video.src) { video.src = video.dataset.src; video.preload = 'auto'; }
+      if (video.readyState >= 1) { ready = true; video.currentTime = clip.start; restartText(); video.play().then(() => root.classList.remove('is-paused')).catch(() => root.classList.add('is-paused')); }
+      else video.addEventListener('loadedmetadata', onMeta, { once: true });
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+    },
+    preload() { if (!video.src) { video.src = video.dataset.src; video.preload = 'metadata'; } },
+    deactivate() { active = false; cancelAnimationFrame(raf); video.pause(); },
+    setMuted(m) { video.muted = m; },
+    toggle() { if (video.paused) { video.play(); root.classList.remove('is-paused'); } else { video.pause(); root.classList.add('is-paused'); } },
+    resize() { camera(Math.max(0, video.currentTime - clip.start)); },
+  };
+}

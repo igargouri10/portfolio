@@ -4,6 +4,7 @@
 |---|---|---|
 | three.js 0.160.0 (`three.module.min.js`, `RoundedBoxGeometry` as `three-rounded-box.js`) | `vendor/` | MIT, © 2010-2023 three.js authors |
 | three.js `GLTFLoader` and `BufferGeometryUtils` as `three-gltf-loader.js`, `three-buffer-geometry-utils.js` | `vendor/` | MIT, © 2010-2023 three.js authors |
+| Outfit (latin 300/400, via @fontsource/outfit 5.3.1) | `vendor/outfit/` | SIL Open Font License 1.1, © The Outfit Project Authors; full text in `vendor/outfit/LICENSE` |
 | RobotExpressive.glb, the gallery avatar (model by Tomás Laulhé / Quaternius, morph targets and conversion by Don McCurdy, from the three.js examples) | `vendor/models/` | CC0 1.0 |
 | Inter (latin 400/600/700, via @fontsource/inter 5.3.1) | `vendor/inter/` | SIL Open Font License 1.1, © The Inter Project Authors; full text in `vendor/inter/LICENSE` |
 

@@ -31,7 +31,7 @@
         <header class="p-head">
           <div class="p-top">
             <span class="av av-me" aria-hidden="true">ET</span>
-            <ul class="stats"><li><b>1</b>reels</li><li><b>1</b>diagrams</li><li><b>6</b>tools</li></ul>
+            <ul class="stats"><li><b>5</b>reels</li><li><b>1</b>diagrams</li><li><b>6</b>tools</li></ul>
           </div>
           <h1>Data-quality testing for an ELT pipeline</h1>
           <p class="role">@football-analytics-platform</p>
@@ -46,7 +46,11 @@
         </div>
         <section class="tabpanel" id="tab-reels" role="tabpanel" aria-labelledby="t-reels">
           <ul class="grid">
-            <li><a class="tile" href="/walkthroughs/football-elt.mp4" data-video="/walkthroughs/football-elt.mp4" data-poster="/walkthroughs/football-elt.jpg" data-title="Full walkthrough"><img src="/walkthroughs/football-elt.jpg" alt="" width="1280" height="720" loading="lazy"><span class="dur">0:57</span><span class="cap">Full walkthrough</span></a></li>
+            <li><a class="tile" href="/walkthroughs/football-elt.mp4" data-id="elt" data-n="0" data-video="/walkthroughs/football-elt.mp4" data-poster="/walkthroughs/football-elt.jpg" data-title="The pipeline"><img src="/walkthroughs/clips/football-analytics-platform-1.jpg" alt="" width="360" height="640" loading="lazy"><span class="dur">0:08</span><span class="cap">The pipeline</span></a></li>
+            <li><a class="tile" href="/walkthroughs/football-elt.mp4" data-id="elt" data-n="1" data-video="/walkthroughs/football-elt.mp4" data-poster="/walkthroughs/football-elt.jpg" data-title="Lineage graph"><img src="/walkthroughs/clips/football-analytics-platform-2.jpg" alt="" width="360" height="640" loading="lazy"><span class="dur">0:11</span><span class="cap">Lineage graph</span></a></li>
+            <li><a class="tile" href="/walkthroughs/football-elt.mp4" data-id="elt" data-n="2" data-video="/walkthroughs/football-elt.mp4" data-poster="/walkthroughs/football-elt.jpg" data-title="Tests on every column"><img src="/walkthroughs/clips/football-analytics-platform-3.jpg" alt="" width="360" height="640" loading="lazy"><span class="dur">0:08</span><span class="cap">Tests on every column</span></a></li>
+            <li><a class="tile" href="/walkthroughs/football-elt.mp4" data-id="elt" data-n="3" data-video="/walkthroughs/football-elt.mp4" data-poster="/walkthroughs/football-elt.jpg" data-title="Six injected errors"><img src="/walkthroughs/clips/football-analytics-platform-4.jpg" alt="" width="360" height="640" loading="lazy"><span class="dur">0:12</span><span class="cap">Six injected errors</span></a></li>
+            <li><a class="tile" href="/walkthroughs/football-elt.mp4" data-id="elt" data-n="4" data-video="/walkthroughs/football-elt.mp4" data-poster="/walkthroughs/football-elt.jpg" data-title="16 of 16 caught"><img src="/walkthroughs/clips/football-analytics-platform-5.jpg" alt="" width="360" height="640" loading="lazy"><span class="dur">0:12</span><span class="cap">16 of 16 caught</span></a></li>
           </ul>
         </section>
         <section class="tabpanel" id="tab-diagrams" role="tabpanel" aria-labelledby="t-diagrams">
@@ -54,7 +58,7 @@
         </section>
       </div>
       <div class="player" id="player" role="dialog" aria-modal="true" aria-label="Reel" hidden>
-        <video id="p-video" playsinline loop muted controls></video>
+        <div class="p-stage" id="p-stage"></div>
         <div class="p-bar"><p id="p-title"></p><button type="button" id="p-close">Close</button></div>
       </div>
     </div>

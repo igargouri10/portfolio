@@ -45,7 +45,7 @@
         </div>
         <section class="tabpanel" id="tab-reels" role="tabpanel" aria-labelledby="t-reels">
           <ul class="grid">
-            <li><a class="tile" href="/walkthroughs/wardrobe-assistant.mp4" data-video="/walkthroughs/wardrobe-assistant.mp4" data-poster="/walkthroughs/wardrobe-assistant.jpg" data-title="Full walkthrough"><img src="/walkthroughs/wardrobe-assistant.jpg" alt="" width="1280" height="720" loading="lazy"><span class="dur">1:10</span><span class="cap">Full walkthrough</span></a></li>
+            <li><a class="tile" href="/walkthroughs/wardrobe-assistant.mp4" data-id="wardrobe" data-n="0" data-video="/walkthroughs/wardrobe-assistant.mp4" data-poster="/walkthroughs/wardrobe-assistant.jpg" data-title="Full walkthrough"><img src="/walkthroughs/wardrobe-assistant.jpg" alt="" width="360" height="202" loading="lazy"><span class="dur">1:10</span><span class="cap">Full walkthrough</span></a></li>
           </ul>
         </section>
         <section class="tabpanel" id="tab-diagrams" role="tabpanel" aria-labelledby="t-diagrams">
@@ -53,7 +53,7 @@
         </section>
       </div>
       <div class="player" id="player" role="dialog" aria-modal="true" aria-label="Reel" hidden>
-        <video id="p-video" playsinline loop muted controls></video>
+        <div class="p-stage" id="p-stage"></div>
         <div class="p-bar"><p id="p-title"></p><button type="button" id="p-close">Close</button></div>
       </div>
     </div>
