@@ -7,7 +7,6 @@ import { writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 
-const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
 export const VIEW = { width: 390, height: 844 };
 export const REC = { width: 780, height: 1688 }; // the screencast is captured at 2x device pixels
 
@@ -27,37 +26,26 @@ const rippleScript = () => {
 export async function startStory(out, { colorScheme = "light", locale = "en-US" } = {}) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ["--force-device-scale-factor=2"] }); // makes the screencast deliver true 2x frames (780x1688)
   const context = await browser.newContext({
     viewport: VIEW, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme, locale,
     userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",
   });
   await context.addInitScript(rippleScript);
   const page = await context.newPage();
-  // Playwright's recordVideo captures CSS pixels (blurry on a phone), and the CDP screencast does too, so frames are taken
-  // with Page.captureScreenshot instead: true 2x pixels at about 25 fps, written to disk as they arrive.
+  // Playwright's recordVideo is blurry on a phone. A CDP screencast with the browser forced to 2x delivers true 780x1688
+  // frames at the compositor rate (60 fps while the page moves); frames are written to disk as they arrive.
   const cdp = await context.newCDPSession(page);
   const framesDir = join(out, "frames");
   mkdirSync(framesDir, { recursive: true });
   const T0 = Date.now(), chapters = [], stamps = [], writes = [];
-  let running = true;
-  const pump = (async () => {
-    let i = 0;
-    while (running) {
-      const t = Date.now();
-      try {
-        // clip is in document coordinates: follow the scroll position, and never wait forever on a stalled capture
-        const m = await withTimeout(cdp.send("Page.getLayoutMetrics"), 3000);
-        const vv = m.cssVisualViewport || { pageX: 0, pageY: 0 };
-        const r = await withTimeout(cdp.send("Page.captureScreenshot", { format: "jpeg", quality: 88, optimizeForSpeed: true, clip: { x: vv.pageX, y: vv.pageY, width: VIEW.width, height: VIEW.height, scale: 2 } }), 3000);
-        const n = i++;
-        stamps.push((t - T0) / 1000);
-        writes.push(writeFile(join(framesDir, `f${String(n).padStart(6, "0")}.jpg`), Buffer.from(r.data, "base64")));
-      } catch { /* page navigating */ }
-      const spent = Date.now() - t;
-      if (spent < 40) await new Promise((ok) => setTimeout(ok, 40 - spent));
-    }
-  })();
+  cdp.on("Page.screencastFrame", (f) => {
+    const n = stamps.length;
+    stamps.push((Date.now() - T0) / 1000);
+    writes.push(writeFile(join(framesDir, `f${String(n).padStart(6, "0")}.jpg`), Buffer.from(f.data, "base64")));
+    cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
+  });
+  await cdp.send("Page.startScreencast", { format: "jpeg", quality: 85, maxWidth: REC.width, maxHeight: REC.height, everyNthFrame: 1 });
   const now = () => (Date.now() - T0) / 1000;
   const wait = (ms) => page.waitForTimeout(ms);
   const chapter = (title) => { const t = now(); if (chapters.length) chapters[chapters.length - 1].end = t; chapters.push({ title, start: t, end: null }); console.log(t.toFixed(1), title); };
@@ -71,9 +59,9 @@ export async function startStory(out, { colorScheme = "light", locale = "en-US" 
   const finish = async () => {
     if (chapters.length) chapters[chapters.length - 1].end = now();
     const total = now();
-    running = false; await pump; await Promise.all(writes);
+    await cdp.send("Page.stopScreencast").catch(() => {}); await Promise.all(writes);
     await context.close(); await browser.close();
-    // each frame is held until the next one; a constant 25 fps H.264 file comes out
+    // each frame is held until the next one; a constant 60 fps H.264 file comes out
     const list = [];
     stamps.forEach((st, i) => {
       const start = i === 0 ? 0 : st, end = i + 1 < stamps.length ? stamps[i + 1] : total;
@@ -81,7 +69,7 @@ export async function startStory(out, { colorScheme = "light", locale = "en-US" 
     });
     list.push(`file 'frames/f${String(stamps.length - 1).padStart(6, "0")}.jpg'`);
     writeFileSync(join(out, "frames.txt"), list.join("\n"));
-    execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", join(out, "frames.txt"), "-vf", "fps=25,format=yuv420p", "-c:v", "libx264", "-crf", "22", "-preset", "medium", "-movflags", "+faststart", join(out, "raw.mp4")]);
+    execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", join(out, "frames.txt"), "-t", total.toFixed(3), "-vf", "fps=60,format=yuv420p", "-c:v", "libx264", "-crf", "24", "-preset", "medium", "-movflags", "+faststart", join(out, "raw.mp4")]);
     rmSync(framesDir, { recursive: true, force: true });
     writeFileSync(join(out, "chapters.json"), JSON.stringify(chapters.map((c) => ({ ...c, start: +c.start.toFixed(2), end: +c.end.toFixed(2) })), null, 1));
     console.log("wrote", join(out, "raw.mp4"), `(${stamps.length} frames, ${total.toFixed(1)} s)`);

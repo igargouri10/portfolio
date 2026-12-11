@@ -97,4 +97,4 @@ import { readFileSync } from "node:fs";
 const ch = JSON.parse(readFileSync(OUT + "/chapters.json", "utf8"));
 const head = ch[0].start, last = ch[ch.length - 1], endT = Math.min(last.end, last.start + 22);
 execFileSync("mkdir", ["-p", "walkthroughs/story"]);
-execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(head), "-i", OUT + "/raw.mp4", "-t", String(endT - head), "-c:v", "libx264", "-crf", "24", "-preset", "medium", "-r", "25", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "walkthroughs/story/kitchen-guide.mp4"]);
+execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(head), "-i", OUT + "/raw.mp4", "-t", String(endT - head), "-c:v", "libx264", "-crf", "24", "-preset", "medium", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "walkthroughs/story/kitchen-guide.mp4"]);

@@ -1,11 +1,41 @@
 {
   "premise": "A University of North Dakota advisor helping a first-year student see how computer science courses depend on each other across eight semesters.",
   "parts": [
-    { "start": 0.5, "end": 9.7, "title": "Open the app", "caption": "A first-year student asks me which courses really hold up a computer science degree. So I open the UND Curricular Paths app. It starts empty and tells me to choose a degree program." },
-    { "start": 9.7, "end": 19.5, "title": "Pick a program", "caption": "I narrow it down with four dropdowns. College of Engineering and Mines, then the electrical engineering and computer science school, then Bachelor of Science, then Computer Science." },
-    { "start": 19.5, "end": 36.9, "title": "Read the map", "caption": "Now the plan is a map. Each column is a semester, from Fall Year 1 to Spring Year 4, each circle is a course with its credits, and the lines are prerequisites. I swipe across the whole degree." },
-    { "start": 36.9, "end": 51.9, "title": "Tap a course", "caption": "To see what one course affects, I tap it. Computer Science II lights up its prerequisites in red and everything it blocks in blue, with a card showing units. Then I tap CSCI 363 the same way." },
-    { "start": 51.9, "end": 60.1, "title": "Longest chain", "caption": "Down in the side panel, the app lists the longest prerequisite chain. Six courses in a row, from CSCI 161 through 265, 363, 463 and 492 to 493. That is the green line on the map." },
-    { "start": 60.1, "end": 70.5, "title": "Credit summary", "caption": "Above it sits the summary. 124 credits, 40 courses, eight terms, and a heaviest term of 17 credits with a 15.5 average. Now I can show the student what to take early and why." }
+    {
+      "start": 0.6,
+      "end": 9.8,
+      "title": "Open the app",
+      "caption": "A first-year student asks me which courses really hold up a computer science degree. So I open the UND Curricular Paths app. It starts empty and tells me to choose a degree program."
+    },
+    {
+      "start": 9.8,
+      "end": 19.5,
+      "title": "Pick a program",
+      "caption": "I narrow it down with four dropdowns. College of Engineering and Mines, then the electrical engineering and computer science school, then Bachelor of Science, then Computer Science."
+    },
+    {
+      "start": 19.5,
+      "end": 37.4,
+      "title": "Read the map",
+      "caption": "Now the plan is a map. Each column is a semester, from Fall Year 1 to Spring Year 4, each circle is a course with its credits, and the lines are prerequisites. I swipe across the whole degree."
+    },
+    {
+      "start": 37.4,
+      "end": 52.6,
+      "title": "Tap a course",
+      "caption": "To see what one course affects, I tap it. Computer Science II lights up its prerequisites in red and everything it blocks in blue, with a card showing units. Then I tap CSCI 363 the same way."
+    },
+    {
+      "start": 52.6,
+      "end": 60.8,
+      "title": "Longest chain",
+      "caption": "Down in the side panel, the app lists the longest prerequisite chain. Six courses in a row, from CSCI 161 through 265, 363, 463 and 492 to 493. That is the green line on the map."
+    },
+    {
+      "start": 60.8,
+      "end": 71.2,
+      "title": "Credit summary",
+      "caption": "Above it sits the summary. 124 credits, 40 courses, eight terms, and a heaviest term of 17 credits with a 15.5 average. Now I can show the student what to take early and why."
+    }
   ]
 }
