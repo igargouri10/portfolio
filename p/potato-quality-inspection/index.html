@@ -42,6 +42,7 @@
         <div class="tabs" role="tablist" aria-label="Profile sections">
           <button type="button" role="tab" id="t-reels" aria-controls="tab-reels" aria-selected="true">Reels</button>
           <button type="button" role="tab" id="t-diagrams" aria-controls="tab-diagrams" aria-selected="false">Diagrams</button>
+          <button type="button" role="tab" id="t-photos" aria-controls="tab-photos" aria-selected="false">Photos</button>
         </div>
         <section class="tabpanel" id="tab-reels" role="tabpanel" aria-labelledby="t-reels">
           <ul class="grid">
@@ -56,6 +57,15 @@
           <div class="carousel" role="region" aria-roledescription="carousel" aria-label="Diagrams of Batch quality traceability" tabindex="0">
             <figure class="slide" role="group" aria-roledescription="slide"><figcaption class="caption">Data flow · draft</figcaption><svg viewBox="0 0 340 312" role="img" aria-label="Data flow diagram"><defs><marker id="ah" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" class="d-head"/></marker></defs><text class="d-label" x="8" y="17">INPUT</text><rect class="d-node" x="8" y="24" width="157" height="44" rx="10"/><text class="d-text" x="86.5" y="50" text-anchor="middle">Defect-report PDFs</text><path class="d-arrow" d="M86.5 68 V96" marker-end="url(#ah)"/><rect class="d-node" x="175" y="24" width="157" height="44" rx="10"/><text class="d-text" x="253.5" y="50" text-anchor="middle">Batch QC records</text><path class="d-arrow" d="M253.5 68 V96" marker-end="url(#ah)"/><text class="d-label" x="8" y="93">EXTRACT</text><rect class="d-node" x="8" y="100" width="324" height="44" rx="10"/><text class="d-text" x="170" y="126" text-anchor="middle">PDF extraction (Python)</text><path class="d-arrow" d="M170 144 V172" marker-end="url(#ah)"/><text class="d-label" x="8" y="169">MATCH</text><rect class="d-node" x="8" y="176" width="324" height="44" rx="10"/><text class="d-text" x="170" y="202" text-anchor="middle">PO + line + batch + plant</text><path class="d-arrow" d="M170 220 V248" marker-end="url(#ah)"/><text class="d-label" x="8" y="245">OUTPUT</text><rect class="d-node" x="8" y="252" width="324" height="44" rx="10"/><text class="d-text" x="170" y="278" text-anchor="middle">Quality status + reasons</text></svg><p class="note">Drawn from the project's stack and description. Not yet checked against the code.</p></figure>
           </div>
+        </section>
+        <section class="tabpanel" id="tab-photos" role="tabpanel" aria-labelledby="t-photos">
+          <ul class="photos">
+            <li><figure><img src="/walkthroughs/stills/potato-quality-inspection-1.jpg" alt="Batch quality traceability: The defect report" width="540" height="1169" loading="lazy"><figcaption>Part 1 · The defect report</figcaption></figure></li>
+            <li><figure><img src="/walkthroughs/stills/potato-quality-inspection-2.jpg" alt="Batch quality traceability: Reading the PDF" width="540" height="1169" loading="lazy"><figcaption>Part 2 · Reading the PDF</figcaption></figure></li>
+            <li><figure><img src="/walkthroughs/stills/potato-quality-inspection-3.jpg" alt="Batch quality traceability: Rated Good" width="540" height="1169" loading="lazy"><figcaption>Part 3 · Rated Good</figcaption></figure></li>
+            <li><figure><img src="/walkthroughs/stills/potato-quality-inspection-4.jpg" alt="Batch quality traceability: A worse batch" width="540" height="1169" loading="lazy"><figcaption>Part 4 · A worse batch</figcaption></figure></li>
+            <li><figure><img src="/walkthroughs/stills/potato-quality-inspection-5.jpg" alt="Batch quality traceability: Farms and images" width="540" height="1169" loading="lazy"><figcaption>Part 5 · Farms and images</figcaption></figure></li>
+          </ul>
         </section>
       </div>
       <div class="player" id="player" role="dialog" aria-modal="true" aria-label="Reel" hidden>
