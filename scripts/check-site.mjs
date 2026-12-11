@@ -376,7 +376,7 @@ export const checks = [
       await page.keyboard.press('Escape');
       await page.locator('#player').waitFor({ state: 'hidden', timeout: 3000 });
       await page.getByRole('tab', { name: 'Diagrams' }).click();
-      assert(await page.locator('#tab-diagrams svg').isVisible(), 'diagram hidden');
+      assert(await page.locator('#tab-diagrams svg').first().isVisible(), 'diagram hidden');
       assert(errors.length === 0, `console errors: ${errors.join(' | ')}`);
     });
   }],

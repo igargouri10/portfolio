@@ -5,7 +5,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PROJECTS, ROLES, LINKS, STATUS, PAPERS } from '../site/data.mjs';
 import { DIAGRAMS } from '../site/diagrams.mjs';
-import { diagramSvg } from '../site/diagram-svg.mjs';
+import { diagramSvg, sequenceSvg, erSvg, classSvg } from '../site/diagram-svg.mjs';
 import { slug, initials, clipsFor, mmss } from '../site/clips.mjs';
 
 const HERE = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -130,6 +130,8 @@ export async function buildPages({ root = HERE, out = root, roles = ROLES } = {}
 }
 
 // One profile page per project: p/<repo>/index.html. Each project is an "account" with reels and diagrams.
+const VERIFIED = JSON.parse(await readFile(join(HERE, 'site/verified-diagrams.json'), 'utf8').catch(() => '{}'));
+
 export async function buildProjectPages({ out = HERE } = {}) {
   const tpl = await readFile(join(HERE, 'templates/project.html'), 'utf8');
   const written = [];
@@ -141,13 +143,26 @@ export async function buildProjectPages({ out = HERE } = {}) {
     links.push(`<a class="btn" href="${GH}/${esc(p.repo)}" rel="noopener">Code</a>`);
     if (p.paper) links.push(`<a class="btn" href="${esc(p.paper)}" rel="noopener">Paper</a>`);
     const tiles = clips.map((c, i) => `            <li><a class="tile" href="/${esc(c.video)}" data-id="${id}" data-n="${i}" data-video="/${esc(c.video)}" data-poster="/${esc(c.poster)}" data-title="${esc(c.title)}"><img src="/${esc(c.thumb || c.poster)}" alt="" width="360" height="${c.thumb ? 640 : 202}" loading="lazy"><span class="dur">${mmss(c.seconds)}</span><span class="cap">${esc(c.title)}</span></a></li>`).join('\n');
-    const diagrams = d
-      ? `          <figure class="diagram"><figcaption class="caption">${esc(d.kind)} · draft</figcaption>${diagramSvg(d)}<p class="note">Drawn from the project's stack and description. To be verified against the code.</p></figure>`
+    // Slides of the Diagrams carousel: the draft architecture, then the diagrams verified against the code (site/verified-diagrams.json).
+    const v = VERIFIED[p.repo] || {};
+    const slides = [];
+    const fig = (kind, title, svg, note) => `            <figure class="slide" role="group" aria-roledescription="slide"><figcaption class="caption">${esc(kind)}</figcaption>${svg}<p class="note">${note}</p></figure>`;
+    const src = (x) => { // group file:line pairs by file
+      const by = new Map();
+      for (const q of x.sources) { const m = /^(.*?)(?::(\d+(?:-\d+)?))?$/.exec(q); by.set(m[1], [...(by.get(m[1]) || []), m[2]].filter(Boolean)); }
+      return `Verified against the code: ${[...by].map(([f, l]) => `<code>${esc(f)}${l.length ? ':' + esc(l.join(',')) : ''}</code>`).join(', ')}.`;
+    };
+    if (v.sequence) slides.push(fig('Sequence · ' + v.sequence.title, v.sequence.title, sequenceSvg(v.sequence), src(v.sequence)));
+    if (v.er) slides.push(fig('Data model · ' + v.er.title, v.er.title, erSvg(v.er), src(v.er)));
+    if (v.class) slides.push(fig('Classes · ' + v.class.title, v.class.title, classSvg(v.class), src(v.class)));
+    if (d) slides.push(fig(`${d.kind} · draft`, d.kind, diagramSvg(d), "Drawn from the project's stack and description. Not yet checked against the code."));
+    const diagrams = slides.length
+      ? `          <div class="carousel" role="region" aria-roledescription="carousel" aria-label="Diagrams of ${esc(p.title)}" tabindex="0">\n${slides.join('\n')}\n          </div>`
       : '          <p class="note">No diagram yet.</p>';
     written.push(await write(join(out, 'p', slug(id), 'index.html'), fill(tpl, {
       handle: slug(id), title: p.title, text: p.text, description: p.text.slice(0, 200), hue: String((ids.indexOf(id) * 47 + 20) % 360),
       url: `${SITE}/p/${slug(id)}`, image: `${SITE}/${p.poster}`, initials: initials(id),
-      clipCount: String(clips.length), diagramCount: String(d ? 1 : 0), stackCount: String(p.stack.length),
+      clipCount: String(clips.length), diagramCount: String(slides.length), stackCount: String(p.stack.length),
       results: p.results ? `          <p class="results">${esc(p.results)}</p>\n` : '',
       stack: p.stack.map((x) => `<li>${esc(x)}</li>`).join(''), links: links.join(' '), tiles, diagrams,
     })));

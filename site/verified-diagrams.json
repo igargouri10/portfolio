@@ -1,0 +1,1636 @@
+{
+ "dam3a": {
+  "sequence": {
+   "title": "Save predictions to scoring",
+   "actors": [
+    "PredictionForm",
+    "API /predictions",
+    "Supabase RPC",
+    "Cron matchSync",
+    "API-Football"
+   ],
+   "steps": [
+    {
+     "from": "PredictionForm",
+     "to": "API /predictions",
+     "label": "POST /api/predictions"
+    },
+    {
+     "from": "API /predictions",
+     "to": "API /predictions",
+     "label": "zod schema + getCurrentUser (401 if none)"
+    },
+    {
+     "from": "API /predictions",
+     "to": "Supabase RPC",
+     "label": "callRpc submit_predictions"
+    },
+    {
+     "from": "Supabase RPC",
+     "to": "Supabase RPC",
+     "label": "lock check, upsert into predictions"
+    },
+    {
+     "from": "Supabase RPC",
+     "to": "API /predictions",
+     "label": "saved count",
+     "reply": true
+    },
+    {
+     "from": "API /predictions",
+     "to": "PredictionForm",
+     "label": "{saved} / 423 if locked",
+     "reply": true
+    },
+    {
+     "from": "Cron matchSync",
+     "to": "API-Football",
+     "label": "getMatch for stale live targets"
+    },
+    {
+     "from": "Cron matchSync",
+     "to": "API-Football",
+     "label": "events + statistics (finalize)"
+    },
+    {
+     "from": "API-Football",
+     "to": "Cron matchSync",
+     "label": "FINISHED, score, events",
+     "reply": true
+    },
+    {
+     "from": "Cron matchSync",
+     "to": "Supabase RPC",
+     "label": "adminRpc finalize_match_predictions"
+    },
+    {
+     "from": "Supabase RPC",
+     "to": "Supabase RPC",
+     "label": "+points if correct, -points if wrong, else 0"
+    },
+    {
+     "from": "Supabase RPC",
+     "to": "Supabase RPC",
+     "label": "insert prediction_results"
+    }
+   ],
+   "sources": [
+    "src/components/PredictionForm.tsx:3",
+    "src/app/api/predictions/route.ts:3",
+    "supabase/migrations/008_release_hardening.sql:9",
+    "src/lib/supabase/server.ts:47",
+    "src/app/api/cron/matches/route.ts:4",
+    "src/lib/football/jobs.ts:45",
+    "src/lib/football/finalize.ts:6-12",
+    "src/lib/football/sync.ts:8",
+    "supabase/migrations/012_negative_prediction_points.sql:3-33"
+   ]
+  },
+  "er": {
+   "title": "Prediction game core tables",
+   "entities": [
+    {
+     "name": "profiles",
+     "fields": [
+      "id PK",
+      "username",
+      "avatar_url",
+      "created_at"
+     ]
+    },
+    {
+     "name": "competitions",
+     "fields": [
+      "id PK",
+      "provider",
+      "provider_id",
+      "name",
+      "season",
+      "competition_type"
+     ]
+    },
+    {
+     "name": "teams",
+     "fields": [
+      "id PK",
+      "provider",
+      "provider_id",
+      "name",
+      "short_name",
+      "logo_url"
+     ]
+    },
+    {
+     "name": "matches",
+     "fields": [
+      "id PK",
+      "competition_id FK → competitions.id",
+      "home_team_id FK → teams.id",
+      "away_team_id FK → teams.id",
+      "kickoff_at",
+      "status"
+     ]
+    },
+    {
+     "name": "prediction_types",
+     "fields": [
+      "id PK",
+      "code",
+      "name",
+      "answer_type",
+      "points",
+      "enabled"
+     ]
+    },
+    {
+     "name": "predictions",
+     "fields": [
+      "id PK",
+      "user_id FK → profiles.id",
+      "match_id FK → matches.id",
+      "prediction_type_id FK → prediction_types.id",
+      "value_json",
+      "status"
+     ]
+    },
+    {
+     "name": "prediction_results",
+     "fields": [
+      "id PK",
+      "prediction_id FK → predictions.id",
+      "status",
+      "correct",
+      "points_awarded",
+      "evaluation_version"
+     ]
+    }
+   ],
+   "relations": [
+    {
+     "from": "competitions",
+     "to": "matches",
+     "label": "has",
+     "card": "1:N"
+    },
+    {
+     "from": "teams",
+     "to": "matches",
+     "label": "home / away",
+     "card": "1:N"
+    },
+    {
+     "from": "profiles",
+     "to": "predictions",
+     "label": "makes",
+     "card": "1:N"
+    },
+    {
+     "from": "matches",
+     "to": "predictions",
+     "label": "receives",
+     "card": "1:N"
+    },
+    {
+     "from": "prediction_types",
+     "to": "predictions",
+     "label": "typed as",
+     "card": "1:N"
+    },
+    {
+     "from": "predictions",
+     "to": "prediction_results",
+     "label": "scored as",
+     "card": "1:1"
+    }
+   ],
+   "sources": [
+    "supabase/migrations/001_initial.sql:4",
+    "supabase/migrations/001_initial.sql:5",
+    "supabase/migrations/001_initial.sql:7",
+    "supabase/migrations/001_initial.sql:8",
+    "supabase/migrations/001_initial.sql:9",
+    "supabase/migrations/001_initial.sql:11",
+    "supabase/migrations/001_initial.sql:12"
+   ]
+  },
+  "class": {
+   "title": "Prediction and sync layers",
+   "classes": [
+    {
+     "name": "PredictionForm",
+     "kind": "module",
+     "members": [
+      "save()",
+      "choose(type, value)",
+      "props: match, predictionTypes, players"
+     ]
+    },
+    {
+     "name": "locking",
+     "kind": "module",
+     "members": [
+      "canModifyPrediction(lockAt, now)",
+      "assertPredictionOpen(lockAt, now)"
+     ]
+    },
+    {
+     "name": "scoring",
+     "kind": "module",
+     "members": [
+      "evaluators (8 prediction types)",
+      "evaluatePrediction(p, d)"
+     ]
+    },
+    {
+     "name": "supabase/server",
+     "kind": "module",
+     "members": [
+      "getCurrentUser()",
+      "callRpc(name, body)",
+      "callPublicRpc()",
+      "callOptionalAuthRpc()"
+     ]
+    },
+    {
+     "name": "FootballProvider",
+     "kind": "interface",
+     "members": [
+      "getFixtures(query)",
+      "getMatch(id)",
+      "getMatchEvents(id)",
+      "getMatchStatistics(id)",
+      "getLineups(id)"
+     ]
+    },
+    {
+     "name": "ApiFootballProvider",
+     "kind": "class",
+     "members": [
+      "implements FootballProvider"
+     ]
+    },
+    {
+     "name": "football/jobs",
+     "kind": "module",
+     "members": [
+      "runMatchSync()",
+      "runCatalogSync(now)",
+      "runAnalyticsBackfill(limit)"
+     ]
+    }
+   ],
+   "relations": [
+    {
+     "from": "PredictionForm",
+     "to": "supabase/server",
+     "label": "via /api/predictions"
+    },
+    {
+     "from": "ApiFootballProvider",
+     "to": "FootballProvider",
+     "label": "implements"
+    },
+    {
+     "from": "football/jobs",
+     "to": "FootballProvider",
+     "label": "fetches data"
+    },
+    {
+     "from": "football/jobs",
+     "to": "supabase/server",
+     "label": "adminRpc (sync.ts)"
+    }
+   ],
+   "sources": [
+    "src/components/PredictionForm.tsx:3",
+    "src/lib/predictions/locking.ts:1-6",
+    "src/lib/predictions/scoring.ts:4-14",
+    "src/lib/supabase/server.ts:42-57",
+    "src/lib/football/provider.ts:6",
+    "src/lib/football/api-football.ts:8",
+    "src/lib/football/jobs.ts:23-53",
+    "src/lib/football/sync.ts:8"
+   ]
+  }
+ },
+ "elmakina": {
+  "sequence": {
+   "title": "Thief claim: challenge, then block",
+   "actors": [
+    "Actor",
+    "Server",
+    "Room",
+    "Opponent"
+   ],
+   "steps": [
+    {
+     "from": "Actor",
+     "to": "Server",
+     "label": "ws action: Thief + target"
+    },
+    {
+     "from": "Server",
+     "to": "Room",
+     "label": "pending set, phase=reaction"
+    },
+    {
+     "from": "Server",
+     "to": "Opponent",
+     "label": "state: canChallenge, canBlock",
+     "reply": true
+    },
+    {
+     "from": "Opponent",
+     "to": "Server",
+     "label": "ws challenge"
+    },
+    {
+     "from": "Server",
+     "to": "Room",
+     "label": "Thief in actor cards? TRUTH or BLUFF"
+    },
+    {
+     "from": "Server",
+     "to": "Room",
+     "label": "truth: proven card swapped for fresh"
+    },
+    {
+     "from": "Server",
+     "to": "Opponent",
+     "label": "phase=loss: discard one card",
+     "reply": true
+    },
+    {
+     "from": "Opponent",
+     "to": "Server",
+     "label": "ws lose (card index)"
+    },
+    {
+     "from": "Server",
+     "to": "Room",
+     "label": "discard card, after_verified: verified=True"
+    },
+    {
+     "from": "Opponent",
+     "to": "Server",
+     "label": "ws block (claims Thief)"
+    },
+    {
+     "from": "Server",
+     "to": "Room",
+     "label": "blocker set, phase=blockReaction"
+    },
+    {
+     "from": "Server",
+     "to": "Actor",
+     "label": "broadcast state (challenge or pass)",
+     "reply": true
+    }
+   ],
+   "sources": [
+    "server.py:202",
+    "server.py:213",
+    "server.py:216",
+    "server.py:146",
+    "server.py:165",
+    "server.py:240",
+    "server.py:251",
+    "server.py:254",
+    "server.py:265",
+    "server.py:273",
+    "server.py:276",
+    "server.py:134",
+    "server.py:271",
+    "server.py:272",
+    "server.py:12"
+   ]
+  },
+  "er": {
+   "title": "In-memory room state (no DB)",
+   "entities": [
+    {
+     "name": "Room",
+     "fields": [
+      "code",
+      "host",
+      "phase",
+      "turn",
+      "bank",
+      "deck[]",
+      "updated"
+     ]
+    },
+    {
+     "name": "Player",
+     "fields": [
+      "id (token)",
+      "name",
+      "coins",
+      "cards[]",
+      "sockets set"
+     ]
+    },
+    {
+     "name": "Pending",
+     "fields": [
+      "actor",
+      "action",
+      "target",
+      "accused",
+      "blocker",
+      "verified"
+     ]
+    },
+    {
+     "name": "ChatMsg",
+     "fields": [
+      "player",
+      "id",
+      "text",
+      "at"
+     ]
+    },
+    {
+     "name": "DiceRound",
+     "fields": [
+      "id",
+      "name",
+      "roll"
+     ]
+    }
+   ],
+   "relations": [
+    {
+     "from": "Room",
+     "to": "Player",
+     "label": "players (2-10)",
+     "card": "1:N"
+    },
+    {
+     "from": "Room",
+     "to": "Pending",
+     "label": "current action",
+     "card": "1:1"
+    },
+    {
+     "from": "Room",
+     "to": "ChatMsg",
+     "label": "chat (max 100)",
+     "card": "1:N"
+    },
+    {
+     "from": "Room",
+     "to": "DiceRound",
+     "label": "first-player rolls",
+     "card": "1:N"
+    },
+    {
+     "from": "Pending",
+     "to": "Player",
+     "label": "actor/target/blocker",
+     "card": "N:1"
+    }
+   ],
+   "sources": [
+    "server.py:13",
+    "server.py:324",
+    "server.py:213",
+    "server.py:199",
+    "server.py:183",
+    "server.py:175",
+    "server.py:353"
+   ]
+  },
+  "class": {
+   "title": "Server modules (FastAPI, single file)",
+   "classes": [
+    {
+     "name": "socket /ws",
+     "kind": "controller",
+     "members": [
+      "origin_ok + connection cap",
+      "create/join room",
+      "token reconnect",
+      "ping/pong",
+      "execute then broadcast"
+     ]
+    },
+    {
+     "name": "execute",
+     "kind": "service",
+     "members": [
+      "typ dispatch by phase",
+      "start + dice roll",
+      "action/challenge/block/pass",
+      "lose/coup/police/politician",
+      "raises ValueError"
+     ]
+    },
+    {
+     "name": "resolve_action",
+     "kind": "service",
+     "members": [
+      "income, aid, coup",
+      "Terrorist, Thief",
+      "Tax Agent, Business Woman",
+      "Colonel, Police, Politician"
+     ]
+    },
+    {
+     "name": "public",
+     "kind": "service",
+     "members": [
+      "per-player view",
+      "hides other hands",
+      "computes allowed moves"
+     ]
+    },
+    {
+     "name": "broadcast",
+     "kind": "service",
+     "members": [
+      "send_json type=state",
+      "one view per socket"
+     ]
+    },
+    {
+     "name": "rooms",
+     "kind": "module",
+     "members": [
+      "dict code to room",
+      "create_room 5-char code",
+      "MAX_ROOMS cap"
+     ]
+    },
+    {
+     "name": "sweeper",
+     "kind": "service",
+     "members": [
+      "every 300s sweep()",
+      "idle TTL 7200s",
+      "max TTL 43200s"
+     ]
+    }
+   ],
+   "relations": [
+    {
+     "from": "socket /ws",
+     "to": "execute",
+     "label": "calls"
+    },
+    {
+     "from": "socket /ws",
+     "to": "rooms",
+     "label": "create/lookup"
+    },
+    {
+     "from": "socket /ws",
+     "to": "broadcast",
+     "label": "after each move"
+    },
+    {
+     "from": "execute",
+     "to": "resolve_action",
+     "label": "resolves action"
+    },
+    {
+     "from": "broadcast",
+     "to": "public",
+     "label": "builds view"
+    },
+    {
+     "from": "sweeper",
+     "to": "rooms",
+     "label": "evicts idle rooms"
+    }
+   ],
+   "sources": [
+    "server.py:327",
+    "server.py:171",
+    "server.py:81",
+    "server.py:141",
+    "server.py:165",
+    "server.py:13",
+    "server.py:319",
+    "server.py:28",
+    "server.py:33",
+    "server.py:23"
+   ]
+  }
+ },
+ "kitchen-guide": {
+  "sequence": {
+   "title": "Kitchen Guide: ZIP + questions to weekly plan and priced list",
+   "actors": [
+    "Shopper",
+    "PlanSetup",
+    "Next server",
+    "Kroger API",
+    "Supabase"
+   ],
+   "steps": [
+    {
+     "from": "Next server",
+     "to": "Supabase",
+     "label": "rpc cheapest_by_region per product"
+    },
+    {
+     "from": "Supabase",
+     "to": "Next server",
+     "label": "state price table (daily dbt mart)",
+     "reply": true
+    },
+    {
+     "from": "Shopper",
+     "to": "PlanSetup",
+     "label": "Enter ZIP (state derived from ZIP)"
+    },
+    {
+     "from": "PlanSetup",
+     "to": "Next server",
+     "label": "GET /api/local/place?zip="
+    },
+    {
+     "from": "Next server",
+     "to": "Kroger API",
+     "label": "GET /locations near ZIP"
+    },
+    {
+     "from": "Next server",
+     "to": "PlanSetup",
+     "label": "nearby Kroger-family stores",
+     "reply": true
+    },
+    {
+     "from": "Shopper",
+     "to": "PlanSetup",
+     "label": "Pick store, people, nights, budget, diet, oven"
+    },
+    {
+     "from": "PlanSetup",
+     "to": "Next server",
+     "label": "GET /api/local/shelf?store="
+    },
+    {
+     "from": "Next server",
+     "to": "Kroger API",
+     "label": "GET /products by UPC, 50 per call"
+    },
+    {
+     "from": "Next server",
+     "to": "PlanSetup",
+     "label": "today's shelf prices (cached 1 day)",
+     "reply": true
+    },
+    {
+     "from": "PlanSetup",
+     "to": "PlanSetup",
+     "label": "withStorePrices + generatePlan (250 tries)"
+    },
+    {
+     "from": "PlanSetup",
+     "to": "Shopper",
+     "label": "Save to localStorage, show /plan + list",
+     "reply": true
+    }
+   ],
+   "sources": [
+    "components/plan/PlanSetup.tsx:71",
+    "components/plan/PlanSetup.tsx:102",
+    "components/plan/PlanSetup.tsx:229",
+    "components/plan/PlanSetup.tsx:76",
+    "components/plan/PlanSetup.tsx:82",
+    "components/plan/PlanSetup.tsx:84",
+    "app/plan/setup/page.tsx:14",
+    "lib/planData.ts:38",
+    "lib/prices.ts:44",
+    "app/api/local/place/route.ts:12",
+    "lib/kroger.ts:72",
+    "app/api/local/shelf/route.ts:13",
+    "lib/kroger.ts:105",
+    "lib/plan.ts:209",
+    "lib/plan.ts:401",
+    "lib/planStore.ts:87",
+    "components/plan/PlanView.tsx:40",
+    ".github/workflows/ingest.yml:32",
+    "dbt/models/marts/fct_price_daily.sql:1"
+   ]
+  },
+  "er": {
+   "title": "Kitchen Guide: price and recipe tables (Supabase Postgres)",
+   "entities": [
+    {
+     "name": "raw.kroger_locations",
+     "fields": [
+      "location_id PK",
+      "payload jsonb",
+      "ingested_at"
+     ]
+    },
+    {
+     "name": "raw.kroger_products",
+     "fields": [
+      "id PK",
+      "location_id FK → raw.kroger_locations.location_id",
+      "upc",
+      "search_term",
+      "ingest_date",
+      "payload jsonb"
+     ]
+    },
+    {
+     "name": "marts.dim_product",
+     "fields": [
+      "id PK",
+      "upc",
+      "name",
+      "brand",
+      "size_text",
+      "ingredient_id FK → dim_ingredient.id"
+     ]
+    },
+    {
+     "name": "marts.dim_ingredient",
+     "fields": [
+      "id PK",
+      "name",
+      "fdc_id"
+     ]
+    },
+    {
+     "name": "app.cuisines",
+     "fields": [
+      "id PK",
+      "slug",
+      "name"
+     ]
+    },
+    {
+     "name": "app.recipes",
+     "fields": [
+      "id PK",
+      "cuisine_id FK → cuisines.id",
+      "slug",
+      "title",
+      "servings",
+      "prep_minutes"
+     ]
+    },
+    {
+     "name": "app.recipe_ingredients",
+     "fields": [
+      "id PK",
+      "recipe_id FK → recipes.id",
+      "ingredient_id FK → dim_ingredient.id",
+      "qty_base",
+      "base_unit"
+     ]
+    }
+   ],
+   "relations": [
+    {
+     "from": "raw.kroger_locations",
+     "to": "raw.kroger_products",
+     "label": "location_id",
+     "card": "1:N"
+    },
+    {
+     "from": "marts.dim_ingredient",
+     "to": "marts.dim_product",
+     "label": "ingredient_id",
+     "card": "1:N"
+    },
+    {
+     "from": "app.cuisines",
+     "to": "app.recipes",
+     "label": "cuisine_id",
+     "card": "1:N"
+    },
+    {
+     "from": "app.recipes",
+     "to": "app.recipe_ingredients",
+     "label": "recipe_id",
+     "card": "1:N"
+    },
+    {
+     "from": "marts.dim_ingredient",
+     "to": "app.recipe_ingredients",
+     "label": "ingredient_id",
+     "card": "1:N"
+    }
+   ],
+   "sources": [
+    "supabase/migrations/20261128000002_tables.sql:4",
+    "supabase/migrations/20261128000002_tables.sql:10",
+    "supabase/migrations/20261128000002_tables.sql:51",
+    "supabase/migrations/20261128000002_tables.sql:57",
+    "supabase/migrations/20261128000002_tables.sql:84",
+    "supabase/migrations/20261128000004_kroger_raw.sql:11",
+    "supabase/migrations/20261128000004_kroger_raw.sql:16",
+    "supabase/migrations/20261128000004_kroger_raw.sql:22"
+   ]
+  },
+  "class": {
+   "title": "Kitchen Guide: planner modules and dependencies",
+   "classes": [
+    {
+     "name": "PlanSetup",
+     "kind": "controller",
+     "members": [
+      "steps zip..kitchen, build",
+      "fetch /api/local/place",
+      "loadShelf(store.id)",
+      "generatePlan(...)",
+      "setPlan(...)"
+     ]
+    },
+    {
+     "name": "PlanView",
+     "kind": "controller",
+     "members": [
+      "useStorePrices(...)",
+      "buildGroceryList(...)",
+      "swapMeal / generatePlan",
+      "listTotal(list)"
+     ]
+    },
+    {
+     "name": "plan.ts",
+     "kind": "module",
+     "members": [
+      "generatePlan",
+      "swapMeal",
+      "withStorePrices",
+      "resolvePrice",
+      "buildGroceryList"
+     ]
+    },
+    {
+     "name": "planData.ts",
+     "kind": "service",
+     "members": [
+      "getPlanRecipes()",
+      "getPriceTable()",
+      "storesByState(table)",
+      "GROCERY map"
+     ]
+    },
+    {
+     "name": "planStore.ts",
+     "kind": "module",
+     "members": [
+      "usePlan (kg.plan)",
+      "usePantry (kg.pantry)",
+      "useGroceries (kg.groceries)",
+      "useCooked (kg.cooked)"
+     ]
+    },
+    {
+     "name": "useStorePrices.ts",
+     "kind": "module",
+     "members": [
+      "loadShelf(storeId)",
+      "useStorePrices(...)"
+     ]
+    },
+    {
+     "name": "kroger.ts",
+     "kind": "service",
+     "members": [
+      "storesNear(zip)",
+      "storeShelf(storeId, upcs)",
+      "searchNear(zip, term)",
+      "LookupUnavailable"
+     ]
+    }
+   ],
+   "relations": [
+    {
+     "from": "PlanSetup",
+     "to": "plan.ts",
+     "label": "generatePlan, withStorePrices"
+    },
+    {
+     "from": "PlanSetup",
+     "to": "planStore.ts",
+     "label": "usePlan, usePantry"
+    },
+    {
+     "from": "PlanSetup",
+     "to": "useStorePrices.ts",
+     "label": "loadShelf"
+    },
+    {
+     "from": "PlanView",
+     "to": "plan.ts",
+     "label": "buildGroceryList, swapMeal"
+    },
+    {
+     "from": "PlanView",
+     "to": "planStore.ts",
+     "label": "usePlan, useGroceries"
+    },
+    {
+     "from": "PlanView",
+     "to": "useStorePrices.ts",
+     "label": "useStorePrices"
+    },
+    {
+     "from": "useStorePrices.ts",
+     "to": "plan.ts",
+     "label": "withStorePrices"
+    },
+    {
+     "from": "useStorePrices.ts",
+     "to": "kroger.ts",
+     "label": "GET /api/local/shelf"
+    },
+    {
+     "from": "planData.ts",
+     "to": "plan.ts",
+     "label": "types PlanRecipe, PriceTable"
+    }
+   ],
+   "sources": [
+    "components/plan/PlanSetup.tsx:19",
+    "components/plan/PlanSetup.tsx:20",
+    "components/plan/PlanSetup.tsx:22",
+    "components/plan/PlanView.tsx:16",
+    "components/plan/PlanView.tsx:19",
+    "components/plan/PlanView.tsx:20",
+    "lib/plan.ts:209",
+    "lib/plan.ts:277",
+    "lib/plan.ts:401",
+    "lib/plan.ts:432",
+    "lib/planData.ts:4",
+    "lib/planData.ts:28",
+    "lib/planData.ts:38",
+    "lib/planData.ts:60",
+    "lib/planStore.ts:87",
+    "lib/useStorePrices.ts:4",
+    "lib/useStorePrices.ts:14",
+    "lib/kroger.ts:17",
+    "lib/kroger.ts:70",
+    "lib/kroger.ts:91",
+    "lib/kroger.ts:105",
+    "app/api/local/shelf/route.ts:2"
+   ]
+  }
+ },
+ "skinshop": {
+  "sequence": {
+   "title": "Cash-on-delivery checkout to admin",
+   "actors": [
+    "Storefront app.ts",
+    "CheckoutEndpoints",
+    "CheckoutStore",
+    "PostgreSQL",
+    "Admin admin.ts"
+   ],
+   "steps": [
+    {
+     "from": "Storefront app.ts",
+     "to": "CheckoutEndpoints",
+     "label": "GET /api/checkout/session"
+    },
+    {
+     "from": "CheckoutEndpoints",
+     "to": "Storefront app.ts",
+     "label": "guest cookie + CSRF token",
+     "reply": true
+    },
+    {
+     "from": "Storefront app.ts",
+     "to": "CheckoutEndpoints",
+     "label": "POST /api/checkout/orders + Idempotency-Key"
+    },
+    {
+     "from": "CheckoutEndpoints",
+     "to": "CheckoutStore",
+     "label": "SubmitAsync(request, ownerHash, key)"
+    },
+    {
+     "from": "CheckoutStore",
+     "to": "PostgreSQL",
+     "label": "load products, replay check"
+    },
+    {
+     "from": "CheckoutStore",
+     "to": "CheckoutStore",
+     "label": "QuoteCart; 409 price_changed on mismatch"
+    },
+    {
+     "from": "CheckoutStore",
+     "to": "PostgreSQL",
+     "label": "insert order: cash_on_delivery, pending"
+    },
+    {
+     "from": "CheckoutStore",
+     "to": "PostgreSQL",
+     "label": "init fulfillment, loyalty, guest receipt"
+    },
+    {
+     "from": "CheckoutStore",
+     "to": "CheckoutEndpoints",
+     "label": "CheckoutSubmission receipt",
+     "reply": true
+    },
+    {
+     "from": "CheckoutEndpoints",
+     "to": "Storefront app.ts",
+     "label": "201 Created receipt",
+     "reply": true
+    },
+    {
+     "from": "Admin admin.ts",
+     "to": "PostgreSQL",
+     "label": "GET /api/admin/orders, /summary"
+    },
+    {
+     "from": "PostgreSQL",
+     "to": "Admin admin.ts",
+     "label": "orders + pendingOrders count",
+     "reply": true
+    }
+   ],
+   "sources": [
+    "web/app.ts:706",
+    "web/app.ts:814",
+    "src/SkinShop.Api/CheckoutEndpoints.cs:67-82",
+    "src/SkinShop.Api/CheckoutStore.cs:11-98",
+    "src/SkinShop.Api/CheckoutStore.cs:80",
+    "src/SkinShop.Api/CheckoutStore.cs:73",
+    "src/SkinShop.Api/AdminEndpoints.cs:54-62",
+    "src/SkinShop.Api/AdminStore.cs:224-232",
+    "web/admin.ts:158-162"
+   ]
+  },
+  "er": {
+   "title": "Runtime order tables (shop_*)",
+   "entities": [
+    {
+     "name": "shop_admin_users",
+     "fields": [
+      "id PK",
+      "version",
+      "data jsonb",
+      "password_hash",
+      "auth_version",
+      "archived_at"
+     ]
+    },
+    {
+     "name": "shop_admin_orders",
+     "fields": [
+      "id PK",
+      "version",
+      "data jsonb",
+      "archived_at",
+      "created_at",
+      "updated_at"
+     ]
+    },
+    {
+     "name": "shop_guest_checkouts",
+     "fields": [
+      "guest_owner_hash PK",
+      "idempotency_key PK",
+      "order_id FK → shop_admin_orders.id",
+      "customer_id FK → shop_admin_users.id",
+      "receipt jsonb",
+      "language"
+     ]
+    },
+    {
+     "name": "shop_order_fulfillment",
+     "fields": [
+      "order_id PK FK → shop_admin_orders.id",
+      "accepted_at",
+      "source_deadline",
+      "decision_state",
+      "policy_version"
+     ]
+    },
+    {
+     "name": "shop_order_fulfillment_lines",
+     "fields": [
+      "order_id PK FK → shop_order_fulfillment.order_id",
+      "product_id PK",
+      "quantity",
+      "unit_price_millimes",
+      "source_state",
+      "secured_quantity"
+     ]
+    },
+    {
+     "name": "shop_loyalty_orders",
+     "fields": [
+      "order_id PK FK → shop_admin_orders.id",
+      "customer_id FK → shop_admin_users.id",
+      "net_merchandise_millimes",
+      "redeemed_points"
+     ]
+    },
+    {
+     "name": "shop_loyalty_ledger",
+     "fields": [
+      "id PK",
+      "customer_id FK → shop_admin_users.id",
+      "order_id FK → shop_loyalty_orders.order_id",
+      "kind",
+      "points"
+     ]
+    }
+   ],
+   "relations": [
+    {
+     "from": "shop_admin_orders",
+     "to": "shop_guest_checkouts",
+     "label": "receipt for",
+     "card": "1:1"
+    },
+    {
+     "from": "shop_admin_users",
+     "to": "shop_guest_checkouts",
+     "label": "optional customer",
+     "card": "1:N"
+    },
+    {
+     "from": "shop_admin_orders",
+     "to": "shop_order_fulfillment",
+     "label": "fulfilled by",
+     "card": "1:1"
+    },
+    {
+     "from": "shop_order_fulfillment",
+     "to": "shop_order_fulfillment_lines",
+     "label": "has lines",
+     "card": "1:N"
+    },
+    {
+     "from": "shop_admin_orders",
+     "to": "shop_loyalty_orders",
+     "label": "earns points",
+     "card": "1:1"
+    },
+    {
+     "from": "shop_admin_users",
+     "to": "shop_loyalty_orders",
+     "label": "owns",
+     "card": "1:N"
+    },
+    {
+     "from": "shop_loyalty_orders",
+     "to": "shop_loyalty_ledger",
+     "label": "ledger events",
+     "card": "1:N"
+    }
+   ],
+   "sources": [
+    "database/002_admin_runtime.sql:3",
+    "database/002_admin_runtime.sql:15",
+    "database/002_admin_runtime.sql:34",
+    "database/002_admin_runtime.sql:56",
+    "database/002_admin_runtime.sql:63",
+    "database/002_admin_runtime.sql:108",
+    "database/002_admin_runtime.sql:116",
+    "src/SkinShop.Api/AdminStore.cs:98-100"
+   ]
+  },
+  "class": {
+   "title": "ASP.NET backend layers",
+   "classes": [
+    {
+     "name": "CheckoutEndpoints",
+     "kind": "controller",
+     "members": [
+      "MapCheckoutEndpoints()",
+      "POST /api/checkout/orders",
+      "GET /api/checkout/session",
+      "Normalize()",
+      "Validate()"
+     ]
+    },
+    {
+     "name": "AdminEndpoints",
+     "kind": "controller",
+     "members": [
+      "MapAdminEndpoints()",
+      "/api/admin/summary",
+      "MapResource<T>()",
+      "orders, products, users, reviews"
+     ]
+    },
+    {
+     "name": "CheckoutStore",
+     "kind": "service",
+     "members": [
+      "SubmitAsync()",
+      "ResolveAttemptAsync()",
+      "OwnedReceiptAsync()",
+      "Receipt(order)"
+     ]
+    },
+    {
+     "name": "AdminStore",
+     "kind": "service",
+     "members": [
+      "BeginAsync()",
+      "ListAsync<T>()",
+      "InsertAsync<T>()",
+      "SummaryAsync()"
+     ]
+    },
+    {
+     "name": "FulfillmentStore",
+     "kind": "service",
+     "members": [
+      "InitializeAsync(order)",
+      "DecideAsync()",
+      "ResolveAsync()",
+      "ViewAsync()"
+     ]
+    },
+    {
+     "name": "AccountStore",
+     "kind": "service",
+     "members": [
+      "AcceptOrderAsync()",
+      "BalanceAsync()",
+      "ValidateIdentityAsync()"
+     ]
+    },
+    {
+     "name": "CommerceRules",
+     "kind": "module",
+     "members": [
+      "QuoteCart(lines, ...)",
+      "OrderWorkflow",
+      "FulfillmentStatus",
+      "PaymentStatus"
+     ]
+    }
+   ],
+   "relations": [
+    {
+     "from": "CheckoutEndpoints",
+     "to": "CheckoutStore",
+     "label": "SubmitAsync"
+    },
+    {
+     "from": "CheckoutStore",
+     "to": "AdminStore",
+     "label": "BeginAsync, InsertAsync"
+    },
+    {
+     "from": "CheckoutStore",
+     "to": "CommerceRules",
+     "label": "QuoteCart"
+    },
+    {
+     "from": "CheckoutStore",
+     "to": "FulfillmentStore",
+     "label": "InitializeAsync"
+    },
+    {
+     "from": "CheckoutStore",
+     "to": "AccountStore",
+     "label": "AcceptOrderAsync"
+    },
+    {
+     "from": "AdminEndpoints",
+     "to": "AdminStore",
+     "label": "list / summary"
+    },
+    {
+     "from": "AdminEndpoints",
+     "to": "FulfillmentStore",
+     "label": "sourcing, refunds"
+    }
+   ],
+   "sources": [
+    "src/SkinShop.Api/CheckoutEndpoints.cs:60-106",
+    "src/SkinShop.Api/AdminEndpoints.cs:10-68",
+    "src/SkinShop.Api/CheckoutStore.cs:7-98",
+    "src/SkinShop.Api/AdminStore.cs:94-224",
+    "src/SkinShop.Api/FulfillmentStore.cs:31-50",
+    "src/SkinShop.Api/AccountStore.cs:9-97",
+    "src/SkinShop.Domain/CommerceRules.cs:14-21",
+    "src/SkinShop.Domain/CommerceRules.cs:78-81"
+   ]
+  }
+ },
+ "wardrobe-app": {
+  "sequence": {
+   "title": "Wardrobe: add a clothing item from a photo (on device)",
+   "actors": [
+    "User",
+    "AddFromPhotos",
+    "Cutout client",
+    "Cutout worker",
+    "WardrobeProvider"
+   ],
+   "steps": [
+    {
+     "from": "User",
+     "to": "AddFromPhotos",
+     "label": "Pick one or more photos"
+    },
+    {
+     "from": "AddFromPhotos",
+     "to": "Cutout client",
+     "label": "cutOut(file) per photo"
+    },
+    {
+     "from": "Cutout client",
+     "to": "Cutout worker",
+     "label": "postMessage cut + ImageBitmap"
+    },
+    {
+     "from": "Cutout worker",
+     "to": "Cutout worker",
+     "label": "ormbg alpha, SlimSAM mask (transformers.js)"
+    },
+    {
+     "from": "Cutout worker",
+     "to": "Cutout worker",
+     "label": "CLIP zero-shot guesses clothing type"
+    },
+    {
+     "from": "Cutout worker",
+     "to": "Cutout client",
+     "label": "stage updates, then CutoutResult",
+     "reply": true
+    },
+    {
+     "from": "Cutout client",
+     "to": "AddFromPhotos",
+     "label": "dataUrl, type guesses, color",
+     "reply": true
+    },
+    {
+     "from": "User",
+     "to": "AddFromPhotos",
+     "label": "Check type, enter size, click Add"
+    },
+    {
+     "from": "AddFromPhotos",
+     "to": "AddFromPhotos",
+     "label": "itemSchema.safeParse(candidate)"
+    },
+    {
+     "from": "AddFromPhotos",
+     "to": "WardrobeProvider",
+     "label": "saveItem(item)"
+    },
+    {
+     "from": "WardrobeProvider",
+     "to": "WardrobeProvider",
+     "label": "saveState to IndexedDB (idb-keyval)"
+    }
+   ],
+   "sources": [
+    "components/photos/AddFromPhotos.tsx:45",
+    "components/photos/AddFromPhotos.tsx:61",
+    "components/photos/AddFromPhotos.tsx:90",
+    "components/photos/AddFromPhotos.tsx:101",
+    "components/photos/AddFromPhotos.tsx:103",
+    "lib/cutout/client.ts:110",
+    "lib/cutout/client.ts:129",
+    "lib/cutout/client.ts:85",
+    "lib/cutout/client.ts:55",
+    "lib/cutout/worker.ts:20",
+    "lib/cutout/worker.ts:53",
+    "lib/cutout/worker.ts:239",
+    "lib/cutout/worker.ts:245",
+    "lib/cutout/worker.ts:296",
+    "lib/cutout/worker.ts:306",
+    "lib/cutout/models.ts:6",
+    "components/WardrobeProvider.tsx:35",
+    "components/WardrobeProvider.tsx:44",
+    "lib/store.ts:53"
+   ]
+  },
+  "er": {
+   "title": "Wardrobe: browser data model (IndexedDB, no server DB)",
+   "entities": [
+    {
+     "name": "Item",
+     "fields": [
+      "id PK",
+      "category",
+      "type",
+      "sizeLabel",
+      "formality",
+      "photo"
+     ]
+    },
+    {
+     "name": "WearEntry",
+     "fields": [
+      "itemId FK → Item.id",
+      "date"
+     ]
+    },
+    {
+     "name": "Plan",
+     "fields": [
+      "weekStart",
+      "locked",
+      "laundryDay",
+      "seed",
+      "days[7]"
+     ]
+    },
+    {
+     "name": "PlanDay",
+     "fields": [
+      "occasion",
+      "line",
+      "style"
+     ]
+    },
+    {
+     "name": "Profile",
+     "fields": [
+      "unitSystem",
+      "heightCm",
+      "chestCm",
+      "waistCm",
+      "fitPreference",
+      "outfitsFor"
+     ]
+    },
+    {
+     "name": "Meta",
+     "fields": [
+      "initialized",
+      "isSample"
+     ]
+    }
+   ],
+   "relations": [
+    {
+     "from": "Item",
+     "to": "WearEntry",
+     "label": "itemId",
+     "card": "1:N"
+    },
+    {
+     "from": "Plan",
+     "to": "PlanDay",
+     "label": "days (7)",
+     "card": "1:N"
+    },
+    {
+     "from": "Plan",
+     "to": "Item",
+     "label": "locked item ids",
+     "card": "N:M"
+    }
+   ],
+   "sources": [
+    "lib/store.ts:18",
+    "lib/store.ts:20",
+    "lib/store.ts:25",
+    "lib/model.ts:112",
+    "lib/model.ts:140",
+    "lib/model.ts:170",
+    "lib/model.ts:172",
+    "lib/model.ts:177",
+    "lib/model.ts:191"
+   ]
+  },
+  "class": {
+   "title": "Wardrobe: modules and dependencies",
+   "classes": [
+    {
+     "name": "WardrobeProvider",
+     "kind": "service",
+     "members": [
+      "saveItem",
+      "deleteItem",
+      "logWear",
+      "setPlan",
+      "importData"
+     ]
+    },
+    {
+     "name": "store.ts",
+     "kind": "module",
+     "members": [
+      "loadState",
+      "saveState",
+      "deleteAll",
+      "toExport",
+      "parseImport"
+     ]
+    },
+    {
+     "name": "cutout/client.ts",
+     "kind": "module",
+     "members": [
+      "cutOut(file)",
+      "refine(id, points)",
+      "modelsCached()",
+      "checkImage"
+     ]
+    },
+    {
+     "name": "cutout/worker.ts",
+     "kind": "module",
+     "members": [
+      "cut()",
+      "touchUp()",
+      "getModels()",
+      "pickDevice()"
+     ]
+    },
+    {
+     "name": "outfits.ts",
+     "kind": "module",
+     "members": [
+      "suggest",
+      "scoreOutfit",
+      "breaksHardRules",
+      "explain",
+      "WEIGHTS"
+     ]
+    },
+    {
+     "name": "ebay.ts",
+     "kind": "service",
+     "members": [
+      "tokenSource",
+      "searchListings",
+      "toListing",
+      "rank"
+     ]
+    },
+    {
+     "name": "api/listings route",
+     "kind": "controller",
+     "members": [
+      "GET /api/listings",
+      "rateLimiter",
+      "dailyCap",
+      "ttlCache"
+     ]
+    }
+   ],
+   "relations": [
+    {
+     "from": "WardrobeProvider",
+     "to": "store.ts",
+     "label": "loadState, saveState"
+    },
+    {
+     "from": "store.ts",
+     "to": "outfits.ts",
+     "label": "WearEntry type"
+    },
+    {
+     "from": "cutout/client.ts",
+     "to": "cutout/worker.ts",
+     "label": "postMessage (Web Worker)"
+    },
+    {
+     "from": "api/listings route",
+     "to": "ebay.ts",
+     "label": "searchListings"
+    }
+   ],
+   "sources": [
+    "components/WardrobeProvider.tsx:8",
+    "components/WardrobeProvider.tsx:29",
+    "lib/store.ts:5",
+    "lib/store.ts:24",
+    "lib/store.ts:53",
+    "lib/store.ts:61",
+    "lib/cutout/client.ts:54",
+    "lib/cutout/client.ts:110",
+    "lib/cutout/client.ts:146",
+    "lib/cutout/client.ts:164",
+    "lib/cutout/worker.ts:1",
+    "lib/cutout/worker.ts:60",
+    "lib/cutout/worker.ts:56",
+    "lib/cutout/worker.ts:236",
+    "lib/outfits.ts:3",
+    "lib/outfits.ts:51",
+    "lib/outfits.ts:102",
+    "lib/outfits.ts:139",
+    "lib/outfits.ts:148",
+    "lib/outfits.ts:172",
+    "lib/ebay.ts:19",
+    "lib/ebay.ts:68",
+    "lib/ebay.ts:85",
+    "lib/ebay.ts:95",
+    "app/api/listings/route.ts:2",
+    "app/api/listings/route.ts:3",
+    "app/api/listings/route.ts:4",
+    "app/api/listings/route.ts:19",
+    "app/api/listings/route.ts:23"
+   ]
+  }
+ }
+}

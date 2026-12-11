@@ -39,3 +39,16 @@ function close() {
 for (const t of document.querySelectorAll('.tile')) t.addEventListener('click', (e) => { e.preventDefault(); open(t); });
 $('#p-close').addEventListener('click', close);
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !player.hidden) close(); });
+
+// Diagram carousel: dots follow the scroll position.
+const car = $('.carousel');
+if (car) {
+  const slides = [...car.children];
+  if (slides.length > 1) {
+    const dots = document.createElement('div'); dots.className = 'dots'; dots.setAttribute('aria-hidden', 'true');
+    dots.innerHTML = slides.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('');
+    car.after(dots);
+    car.addEventListener('scroll', () => { const k = Math.round(car.scrollLeft / car.clientWidth); [...dots.children].forEach((d, i) => d.classList.toggle('on', i === k)); }, { passive: true });
+    car.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') car.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * car.clientWidth, behavior: 'smooth' }); });
+  }
+}
