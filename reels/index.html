@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ismail Gargouri — projects as reels (prototype)</title>
+<meta name="description" content="Prototype: Ismail Gargouri's projects as a vertical reel feed, one walkthrough video per project.">
+<meta name="theme-color" content="#E8E7E3">
+<link rel="stylesheet" href="/css/reels.css">
+</head>
+<body>
+<div class="stage">
+  <aside class="side side-left">
+    <p class="eyebrow">Portfolio · prototype</p>
+    <h1>Ismail Gargouri</h1>
+    <p class="lede">Data quality and data engineering, with a football-data thesis behind it. Swipe up through eleven projects: each reel is a walkthrough.</p>
+    <nav class="links" aria-label="Elsewhere">
+      <a href="https://www.linkedin.com/in/ismail-gargouri/" rel="me noopener">LinkedIn</a>
+      <a href="https://www.youtube.com/@ismail.gargouri" rel="me noopener">YouTube</a>
+      <a href="https://github.com/igargouri10" rel="me noopener">GitHub</a>
+    </nav>
+    <nav class="links roles" aria-label="Role sites">
+      <a href="/data-analyst">Data Analyst &amp; BI</a>
+      <a href="/data-engineer">Data Engineer</a>
+      <a href="/football-data">Football Data</a>
+    </nav>
+    <p class="keys">↑ ↓ or scroll · M mute · D diagram</p>
+  </aside>
+
+  <main class="phone" aria-label="Project reels">
+    <div class="bezel">
+      <div class="island" id="island" role="button" tabindex="0" aria-expanded="false" aria-label="Project index">
+        <span class="island-count"><b id="cur">01</b><i>/</i><span id="tot">11</span></span>
+        <ol class="island-list" id="index"></ol>
+      </div>
+      <div class="feed" id="feed" tabindex="0"></div>
+      <div class="sheet" id="sheet" hidden>
+        <div class="sheet-bar"><p id="sheet-title"></p><button type="button" id="sheet-close">Close</button></div>
+        <div id="sheet-body"></div>
+      </div>
+      <div class="hint" id="hint">Swipe up</div>
+    </div>
+  </main>
+
+  <aside class="side side-right" id="diagram" aria-live="polite"></aside>
+</div>
+<noscript><p style="padding:24px">This prototype needs JavaScript. The classic site is at <a href="/">/</a>.</p></noscript>
+<script type="module" src="/js/reels.js"></script>
+</body>
+</html>
