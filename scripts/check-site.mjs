@@ -4,6 +4,7 @@ import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './serve.mjs';
 import { PROJECTS, ROLES as ROLE_DATA } from '../site/data.mjs';
+import '../site/clips.mjs'; // attaches the story clips to PROJECTS
 
 const ROLES = ['data-analyst', 'data-engineer', 'football-data'];
 const NO_WEBGL = () => {
@@ -38,6 +39,7 @@ function noDesk({ warns, requests }) {
 // Walking gallery home page.
 const IDS = Object.keys(PROJECTS);
 const VIDEOS = IDS.map((id) => `/${PROJECTS[id].video}`);
+const REEL_VIDEOS = IDS.map((id) => `/${(PROJECTS[id].clips && PROJECTS[id].clips[0].video) || PROJECTS[id].video}`);
 async function openGallery(page, url) {
   await page.goto(`${url}/gallery`);
   await needGL(page);
@@ -361,7 +363,7 @@ export const checks = [
       for (let i = 0; i < IDS.length; i++) {
         const acct = page.locator('.reel').nth(i).locator('a.acct');
         assert((await acct.getAttribute('href')) === `/p/${PROJECTS[IDS[i]].repo}`, `reel ${i} profile link`);
-        assert((await page.locator('.reel video').nth(i).getAttribute('data-src')) === VIDEOS[i], `reel ${i} video`);
+        assert((await page.locator('.reel video').nth(i).getAttribute('data-src')) === REEL_VIDEOS[i], `reel ${i} video`);
       }
       assert(await page.locator('#cta a[href*="linkedin"]').count() === 1, 'CTA LinkedIn');
       assert(await page.locator('#cta a[href$=".pdf"]').count() === 3, 'CTA resumes');

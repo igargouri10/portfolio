@@ -47,7 +47,8 @@ const reelsHtml = ids.map((id, i) => {
   if (p.live) links.push(`<a href="${esc(p.live)}" target="_blank" rel="noopener">Live</a>`);
   if (p.repo) links.push(`<a href="${GH}${esc(p.repo)}" target="_blank" rel="noopener">Code</a>`);
   if (p.paper) links.push(`<a href="${esc(p.paper)}" target="_blank" rel="noopener">Paper</a>`);
-  return `<section class="reel" data-i="${i}" aria-label="${esc(p.title)}">
+  const story = !!clip.phone;
+  return `<section class="reel${story ? ' is-story' : ''}" data-i="${i}" aria-label="${esc(p.title)}">
     <div class="bg" style="background-image:url(/${esc(clip.poster)})"></div>
     <a class="acct" href="/p/${slug(id)}"><span class="acct-l">${avatar(id)}<span><b>@${esc(slug(id))}</b><i>${esc(p.short || '')}</i></span></span><span class="acct-r">View profile</span></a>
     ${cine ? `<div class="cine-wrap">${stageHtml(clip)}</div>` : `<div class="clip"><video playsinline muted loop preload="none" poster="/${esc(clip.poster)}" data-src="/${esc(clip.video)}" aria-label="Walkthrough video of ${esc(p.title)}"></video><span class="bar"><i></i></span><span class="paused" aria-hidden="true"></span></div>`}
@@ -56,11 +57,11 @@ const reelsHtml = ids.map((id, i) => {
       <button type="button" class="r-btn dia" aria-label="Diagram"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v3.5h11V15"/></svg><span>Diagram</span></button>
     </div>
     <div class="info">
-      <p class="num">${pad(i + 1)} / ${pad(ids.length)} · ${mmss(clip.seconds)}${cine ? ` · ${esc(clip.title)}` : ''}</p>
+      <p class="num">${story ? `Part 1 of ${clip.parts} · next: ${esc(clip.next || '')}` : `${pad(i + 1)} / ${pad(ids.length)} · ${mmss(clip.seconds)}${cine ? ` · ${esc(clip.title)}` : ''}`}</p>
       <h2>${esc(p.title)}</h2>
-      <p class="text">${esc(p.results || p.text)}</p>
+      <p class="text">${esc(story ? p.premise : (p.results || p.text))}</p>
       <ul class="chips">${p.stack.slice(0, 4).map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
-      <p class="acts">${links.join('')}</p>
+      <p class="acts">${story ? `<a class="story-btn" href="/p/${slug(id)}#story">Watch the story</a>` : ''}${links.join('')}</p>
     </div>
   </section>`;
 }).join('');

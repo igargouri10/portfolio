@@ -160,9 +160,16 @@ svg { display: block; width: 100%; height: auto; }
 .slide .caption { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--amber); margin: 0 0 8px; }
 .slide .note { font-size: 11px; line-height: 1.4; color: rgba(255, 255, 255, .6); margin: 10px 2px 0; }
 .slide .note code { font-size: 10px; color: rgba(255, 255, 255, .8); word-break: break-all; }
-.dots { display: flex; justify-content: center; gap: 6px; padding: 4px 0 14px; }
-.dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .3); }
-.dots i.on { background: var(--amber); }
+.car-wrap { position: relative; }
+.carousel.drag { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+.carousel { cursor: grab; }
+.car-btn { position: absolute; top: 46%; z-index: 2; width: 36px; height: 36px; border-radius: 50%; border: 0; display: grid; place-items: center; font-size: 22px; line-height: 1; color: #fff; background: var(--glass), rgba(8, 11, 9, .7); box-shadow: var(--rim); backdrop-filter: blur(8px); }
+.car-btn.prev { left: 6px; } .car-btn.next { right: 6px; }
+.car-btn:disabled { opacity: .25; cursor: default; }
+.dots { display: flex; justify-content: center; gap: 4px; padding: 0 0 14px; }
+.dots button { width: 22px; height: 22px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+.dots button::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .3); transition: .2s; }
+.dots button.on::before { background: var(--amber); width: 18px; border-radius: 4px; }
 .diagram { margin: 16px; padding: 14px; border-radius: 18px; background: #fbfbfa; color: #141414; }
 .d-life { stroke: #c9c9c6; stroke-width: 1; stroke-dasharray: 3 3; }
 .d-dash { stroke-dasharray: 4 3; }
@@ -269,3 +276,36 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; background-i
 .tile .cap, .dur { font-family: 'Geist Mono', monospace; font-weight: 400; }
 .tile { box-shadow: var(--rim); }
 @media (prefers-reduced-motion: reduce) { .cine.go .logo, .cine.go .cam, .cine.go .dof, .cine.go .vig, .ptr.click b { animation: none; } .cine .logo { display: none; } .ptr { transition: none; } }
+
+/* ---------- phone-format story parts: the recorded phone browser, large ---------- */
+.reel.is-story .cine-wrap { inset: 0; top: 0; left: 0; right: 0; }
+.cine.phone { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; background: #050706; box-shadow: none; cursor: pointer; }
+.cine.phone::before { display: none; }
+.cine.phone video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.cine.phone::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(6, 8, 7, .78) 0, rgba(6, 8, 7, 0) 17%, rgba(6, 8, 7, 0) 44%, rgba(6, 8, 7, .93) 78%); }
+.cine.phone .segs { position: absolute; z-index: 4; top: 56px; left: 14px; right: 14px; display: flex; gap: 4px; }
+.cine.phone .segs i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .28); overflow: hidden; }
+.cine.phone .segs i.full b, .cine.phone .segs i b { display: block; height: 100%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.cine.phone .segs i b { width: 0; } .cine.phone .segs i.full b { width: 100%; }
+.cine.phone .partchip { position: absolute; z-index: 4; top: 66px; left: 14px; font: 400 11px 'Geist Mono', monospace; color: rgba(255, 255, 255, .85); text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+.cine.phone .partchip b { color: var(--accent); font-weight: 400; margin-right: 6px; }
+.cine.phone .cine-cap { z-index: 4; left: 12px; right: 12px; bottom: var(--cap-b, 236px); }
+.reel.is-story .info { z-index: 5; left: 18px; right: 74px; bottom: 22px; }
+.reel.is-story .info .chips { display: none; }
+.reel.is-story .info .text { -webkit-line-clamp: 2; margin-bottom: 8px; }
+.reel.is-story .acct { position: relative; z-index: 6; }
+.acts .story-btn { background: linear-gradient(180deg, #7dffae, var(--accent)); color: #04100a; }
+.cine.phone .logo { z-index: 3; }
+.cine.phone.go .logo { animation: logo .8s cubic-bezier(.3, .8, .2, 1) both; }
+.pslide.story { padding: 0; display: block; position: relative; }
+.pslide.story .cine.phone { --cap-b: 74px; }
+.pslide.story .cine.phone .segs { top: 14px; } .pslide.story .cine.phone .partchip { top: 24px; }
+@media (prefers-reduced-motion: reduce) { .cine.phone.go .logo { animation: none; } }
+/* story reel: keep the recorded screen readable — progress below the account bar, a slim info block */
+.cine.phone .segs { top: 92px; }
+.cine.phone .partchip { top: 102px; }
+.reel.is-story .info .text { display: none; }
+.reel.is-story .info h2 { font-size: 20px; margin-bottom: 6px; }
+.cine.phone { --cap-b: 128px; }
+.pslide.story .cine.phone .segs { top: 14px; } .pslide.story .cine.phone .partchip { top: 24px; }
+.pslide.story .cine.phone { --cap-b: 74px; }

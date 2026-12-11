@@ -1,0 +1,13 @@
+{
+  "premise": "A football fan wants one place to follow their club, predict matches, play fantasy and compare with friends, so they open Dam3a on their phone.",
+  "parts": [
+    {"title": "Open the site", "start": 0.0, "end": 8.0, "caption": "I love football and I want to predict matches with my friends. So I open Dam3a on my phone. The home page promises one matchday view with every number, and a search box for my club."},
+    {"title": "Find my club", "start": 8.0, "end": 23.7, "caption": "First I look for my club. I type Liverpool and the search suggests it in the Premier League. Below, the page shows a league table and the latest results, then the list of competitions."},
+    {"title": "Explore a competition", "start": 23.7, "end": 43.7, "caption": "Now I open the Premier League page. There are season predictions, where I order the final table before the first match, and a standings table built from synced match results."},
+    {"title": "Predict a match", "start": 43.7, "end": 59.0, "caption": "Now I want to predict a match. I pick a winner and type an exact score. Every question shows its points. Saving needs an account, so I do not save anything here."},
+    {"title": "Live and leaderboard", "start": 59.0, "end": 75.3, "caption": "While matches are on, I check the live centre. It shows the score, a match timeline and statistics. Then I open the leaderboard, where players are ranked by points and accuracy."},
+    {"title": "Fantasy squad", "start": 75.3, "end": 95.9, "caption": "Next I try fantasy. I pick 16 players across Europe's top five leagues within a one billion euro budget. I filter by position, sort by price and tap players to add them to my squad."},
+    {"title": "Analytics view", "start": 95.9, "end": 111.5, "caption": "To dig deeper, I open the analytics studio. I choose a competition and apply the view. I get standings built from synchronized match data."},
+    {"title": "Private accounts", "start": 111.5, "end": 124.4, "caption": "Finally, my picks. This page is private and asks me to sign in. Accounts use Supabase, and row-level security means each player can only see their own predictions."}
+  ]
+}

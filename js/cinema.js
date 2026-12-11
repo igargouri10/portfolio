@@ -8,6 +8,7 @@ const ease = (t) => t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
 
 export function stageHtml(clip) {
+  if (clip.phone) return phoneHtml(clip);
   const words = clip.caption.split(' ').map((w, i) => `<span style="--d:${i * 55}ms">${esc(w)}</span>`).join(' ');
   return `<div class="cine" data-n="${clip.n}">
     <div class="cam"><div class="tilt"><div class="plate"><video playsinline muted preload="none" poster="/${esc(clip.poster)}" data-src="/${esc(clip.video)}" aria-label="${esc(clip.title)}"></video></div></div></div>
@@ -20,7 +21,23 @@ export function stageHtml(clip) {
   </div>`;
 }
 
-export function createStage(root, clip) {
+// Phone-format story part: the recorded phone browser fills the stage, with story-style progress segments on top and the
+// narration caption in glass at the bottom. No camera moves: the viewer sees the whole screen, as on their own phone.
+function phoneHtml(clip) {
+  const words = clip.caption.split(' ').map((w, i) => `<span style="--d:${i * 45}ms">${esc(w)}</span>`).join(' ');
+  const segs = Array.from({ length: clip.parts }, (_, i) => `<i class="${i < clip.part - 1 ? 'full' : ''}"><b></b></i>`).join('');
+  return `<div class="cine phone" data-n="${clip.n}">
+    <video playsinline muted preload="none" poster="/${esc(clip.poster)}" data-src="/${esc(clip.video)}" aria-label="${esc(clip.title)}"></video>
+    <div class="logo" aria-hidden="true"><i>${esc(clip.mark || '')}</i></div>
+    <div class="segs" aria-hidden="true">${segs}</div>
+    <div class="partchip" aria-hidden="true"><b>Part ${clip.part} of ${clip.parts}</b> ${esc(clip.title)}</div>
+    <p class="cine-cap">${words}</p>
+    <span class="paused" aria-hidden="true">▶</span>
+  </div>`;
+}
+
+export function createStage(root, clip, opts = {}) {
+  if (clip.phone) return createPhoneStage(root, clip, opts);
   const video = root.querySelector('video'), plate = root.querySelector('.plate'), tilt = root.querySelector('.tilt');
   const ptr = root.querySelector('.ptr'), dof = root.querySelector('.dof'), bar = root.querySelector('.bar i'), statB = root.querySelector('.stat b');
   let lastStop = -1, active = false, raf = 0, t0 = 0, ready = false, muted = true, holding = false;
@@ -88,5 +105,43 @@ export function createStage(root, clip) {
     hasVoice: !!voice,
     toggle() { if (video.paused) { video.play(); root.classList.remove('is-paused'); } else { video.pause(); root.classList.add('is-paused'); } },
     resize() { camera(Math.max(0, video.currentTime - clip.start)); },
+  };
+}
+
+function createPhoneStage(root, clip, { onEnd } = {}) {
+  const video = root.querySelector('video'), cur = root.querySelectorAll('.segs i')[clip.part - 1]?.querySelector('b');
+  let active = false, raf = 0, ready = false, muted = true, holding = false, ended = false;
+  const voice = clip.audio ? new Audio('/' + clip.audio) : null;
+  const playVoice = () => { if (voice && !muted && active) { voice.currentTime = 0; voice.play().catch(() => {}); } };
+  const words = () => { root.classList.remove('go'); void root.offsetWidth; root.classList.add('go'); };
+  const finish = () => { // the picture ended and the voice (if any) is done
+    holding = false;
+    if (onEnd && onEnd() !== false) { ended = true; video.pause(); return; }
+    video.currentTime = clip.start; words(); playVoice(); if (active) video.play().catch(() => {});
+  };
+  if (voice) voice.addEventListener('ended', () => { if (holding) finish(); });
+  function frame() {
+    if (!active) return;
+    raf = requestAnimationFrame(frame);
+    if (!ready || ended) return;
+    if (!holding && video.currentTime >= clip.end - 0.05) {
+      if (voice && !muted && !voice.paused && !voice.ended) { holding = true; video.pause(); } else finish();
+    }
+    if (cur) cur.style.width = Math.min(100, Math.max(0, (video.currentTime - clip.start) / (clip.end - clip.start) * 100)) + '%';
+  }
+  const begin = () => { ready = true; ended = false; video.currentTime = clip.start; words(); video.play().then(() => root.classList.remove('is-paused')).catch(() => root.classList.add('is-paused')); };
+  return {
+    video, root, hasVoice: !!voice,
+    activate(m = true) {
+      active = true; muted = m; video.muted = true; holding = false; ended = false; playVoice();
+      if (!video.src) { video.src = video.dataset.src; video.preload = 'auto'; }
+      if (video.readyState >= 1) begin(); else video.addEventListener('loadedmetadata', begin, { once: true });
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+    },
+    preload() { if (!video.src) { video.src = video.dataset.src; video.preload = 'metadata'; } },
+    deactivate() { active = false; holding = false; cancelAnimationFrame(raf); video.pause(); voice?.pause(); },
+    setMuted(m) { muted = m; if (!voice) return; if (m) voice.pause(); else { voice.currentTime = Math.max(0, video.currentTime - clip.start); voice.play().catch(() => {}); } },
+    toggle() { if (video.paused) { video.play(); voice && !muted && voice.play().catch(() => {}); root.classList.remove('is-paused'); } else { video.pause(); voice?.pause(); root.classList.add('is-paused'); } },
+    resize() {},
   };
 }

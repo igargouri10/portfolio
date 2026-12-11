@@ -1,0 +1,11 @@
+{"premise": "A researcher trains two face classifiers and asks whether their Grad-CAM heatmaps can tell her when to stop trusting them on new data.",
+ "parts": [
+  {"title": "The question", "start": 0.4, "end": 9.4, "caption": "I train two face classifiers on real photos and expert Photoshop edits. Then I test them on new Stable Diffusion and FFHQ faces. My question: can the Grad-CAM heatmaps tell me when to stop trusting them?"},
+  {"title": "Accuracy collapses", "start": 9.4, "end": 18.7, "caption": "First, plain accuracy on the new data. EfficientNet-B0 drops from 0.799 to 0.394 ROC-AUC, worse than guessing, across 1,531 new images."},
+  {"title": "The deceptive model", "start": 18.7, "end": 29.0, "caption": "CustomCNN scores 0.675, which looks better. But its balanced accuracy is exactly 0.5, because it labels every image real. All 1,031 Stable Diffusion images are errors."},
+  {"title": "Heatmaps shift", "start": 29.0, "end": 41.9, "caption": "Now the heatmaps. I average them for original data and new data and swipe across. The area the models look at moves, most clearly for EfficientNet-B0 in the bottom row."},
+  {"title": "Shift versus errors", "start": 41.9, "end": 55.5, "caption": "So does a bigger shift mean more mistakes? It depends on the class. For EfficientNet-B0 the correlation is minus 0.506 on images labeled real and plus 0.444 on images labeled synthetic. Opposite directions."},
+  {"title": "Confidence drifts", "start": 55.5, "end": 67.0, "caption": "The model's confidence also stops matching reality. EfficientNet-B0's calibration error goes from 0.095 on the original test set to 0.376 on the new data."},
+  {"title": "Retraining varies", "start": 67.0, "end": 77.3, "caption": "Then I retrain with different random seeds. CustomCNN on the same new data lands anywhere from 0.37 to 0.80 ROC-AUC. One run can not be the whole story."},
+  {"title": "The verdict", "start": 77.3, "end": 88.2, "caption": "My answer: heatmap agreement is not a reliability guarantee. One heatmap or one model is not enough, so I check several measures, methods, training runs and a confidence baseline."}
+ ]}

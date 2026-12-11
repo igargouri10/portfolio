@@ -1,0 +1,12 @@
+{
+  "premise": "A data engineer asks whether her football data pipeline would notice bad data, and checks it layer by layer, from the architecture to six injected errors.",
+  "parts": [
+    {"title": "The question", "start": 1.6, "end": 13.1, "caption": "My question is simple: would my pipeline notice bad data? This is the architecture of my football analytics pipeline, from raw sources at the top to dashboards and models at the bottom."},
+    {"title": "Four layers", "start": 13.1, "end": 29.8, "caption": "Let me look at the layers. Airflow runs the pipeline. DuckDB and Snowflake store the data, with dbt models on top. Then dbt tests, tests written by GPT-4.1-mini, and a check that compares DuckDB with Snowflake."},
+    {"title": "Tables and lineage", "start": 29.8, "end": 42.7, "caption": "Now I open the dbt docs for the match table. The lineage graph shows where it comes from: a staging table feeds it, and the training dataset is built from it."},
+    {"title": "Tests per column", "start": 42.7, "end": 58.2, "caption": "Next I check what guards each column. The data tests column shows U for unique, N for not null, and A for accepted values. Almost every column has a test. But would they catch real mistakes?"},
+    {"title": "Six injected errors", "start": 58.2, "end": 71.1, "caption": "So I inject six errors into the data: missing team name, missing status, an invalid status, missing home and away team, and a missing date. First, the manual tests only. All four pass. Nothing is flagged."},
+    {"title": "AI tests flag them", "start": 71.1, "end": 87.6, "caption": "Now I run the same data with the AI-generated tests added, sixteen in total. Six fail, in red, and each one points at an injected error. The manual tests alone missed all six."},
+    {"title": "16 of 16", "start": 87.6, "end": 108.4, "caption": "Across three batches, with sixteen injected errors in all, the manual tests catch seven. Manual plus AI-generated tests catch all sixteen. So yes, with these layers my pipeline notices bad data."}
+  ]
+}
