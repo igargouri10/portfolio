@@ -101,7 +101,7 @@ export function createStage(root, clip, opts = {}) {
     },
     preload() { if (!video.src) { video.src = video.dataset.src; video.preload = 'metadata'; } },
     deactivate() { active = false; holding = false; cancelAnimationFrame(raf); video.pause(); voice?.pause(); },
-    setMuted(m) { muted = m; video.muted = true; if (!voice) return; if (m) voice.pause(); else restart(); },
+    setMuted(m) { muted = m; video.muted = true; if (!voice) return; if (m || !active) voice.pause(); else restart(); },
     hasVoice: !!voice,
     toggle() { if (video.paused) { video.play(); root.classList.remove('is-paused'); } else { video.pause(); root.classList.add('is-paused'); } },
     resize() { camera(Math.max(0, video.currentTime - clip.start)); },
@@ -140,7 +140,7 @@ function createPhoneStage(root, clip, { onEnd } = {}) {
     },
     preload() { if (!video.src) { video.src = video.dataset.src; video.preload = 'metadata'; } },
     deactivate() { active = false; holding = false; cancelAnimationFrame(raf); video.pause(); voice?.pause(); },
-    setMuted(m) { muted = m; if (!voice) return; if (m) voice.pause(); else { voice.currentTime = Math.max(0, video.currentTime - clip.start); voice.play().catch(() => {}); } },
+    setMuted(m) { muted = m; if (!voice) return; if (m || !active) voice.pause(); else { voice.currentTime = Math.max(0, video.currentTime - clip.start); voice.play().catch(() => {}); } }, // only the reel in view speaks
     toggle() { if (video.paused) { video.play(); voice && !muted && voice.play().catch(() => {}); root.classList.remove('is-paused'); } else { video.pause(); voice?.pause(); root.classList.add('is-paused'); } },
     resize() {},
   };
