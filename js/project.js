@@ -90,3 +90,19 @@ if (car) {
     sync();
   }
 }
+
+// Swipe sideways on the profile to go back to the feed (either direction). Ignored on the diagram carousel, which scrolls
+// sideways itself, and while the reel player is open.
+{
+  const page = $('#page'), back = $('.back'), player = $('#player');
+  let t0 = null;
+  page.addEventListener('touchstart', (e) => {
+    t0 = e.touches.length === 1 && !e.target.closest('.carousel') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  page.addEventListener('touchend', (e) => {
+    if (!t0 || !back || (player && !player.hidden)) return;
+    const t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y;
+    t0 = null;
+    if (Math.abs(dx) > 80 && Math.abs(dx) > Math.abs(dy) * 2) { back.classList.add('swiped'); location.href = back.href; }
+  }, { passive: true });
+}

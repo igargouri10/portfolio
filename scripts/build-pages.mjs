@@ -156,6 +156,7 @@ export async function buildProjectPages({ out = HERE } = {}) {
     if (v.er) slides.push(fig('Data model · ' + v.er.title, v.er.title, erSvg(v.er), src(v.er)));
     if (v.class) slides.push(fig('Classes · ' + v.class.title, v.class.title, classSvg(v.class), src(v.class)));
     if (d) slides.push(fig(`${d.kind} · draft`, d.kind, diagramSvg(d), "Drawn from the project's stack and description. Not yet checked against the code."));
+    const photos = clips.filter((c) => c.phone).map((c) => `            <li><figure><img src="/walkthroughs/stills/${slug(id)}-${c.part}.jpg" alt="${esc(p.title)}: ${esc(c.title)}" width="540" height="1169" loading="lazy"><figcaption>Part ${c.part} · ${esc(c.title)}</figcaption></figure></li>`).join('\n');
     const diagrams = slides.length
       ? `          <div class="carousel" role="region" aria-roledescription="carousel" aria-label="Diagrams of ${esc(p.title)}" tabindex="0">\n${slides.join('\n')}\n          </div>`
       : '          <p class="note">No diagram yet.</p>';
@@ -164,7 +165,7 @@ export async function buildProjectPages({ out = HERE } = {}) {
       url: `${SITE}/p/${slug(id)}`, image: `${SITE}/${p.poster}`, initials: initials(id),
       clipCount: String(clips.length), diagramCount: String(slides.length), stackCount: String(p.stack.length),
       results: p.results ? `          <p class="results">${esc(p.results)}</p>\n` : '',
-      stack: p.stack.map((x) => `<li>${esc(x)}</li>`).join(''), links: links.join(' '), tiles, diagrams,
+      stack: p.stack.map((x) => `<li>${esc(x)}</li>`).join(''), links: links.join(' '), tiles, diagrams, photos,
     })));
   }
   return written;

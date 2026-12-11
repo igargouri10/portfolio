@@ -4,6 +4,43 @@
 import { STAGE_ASPECT } from '/site/clips.mjs';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+// One shared <audio> element speaks for whichever reel is in view. A single element is unlocked once by the first tap or key
+// press and stays unlocked (phones unlock per element, which made a fresh Audio per reel fall silent while scrolling).
+const SHARED = new Audio();
+SHARED.preload = 'auto';
+let owner = null;
+SHARED.addEventListener('ended', () => owner?.onEnded?.());
+const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+export function unlockVoice() {
+  if (unlockVoice.done) return;
+  unlockVoice.done = true;
+  if (owner) return; // already playing something: the element is unlocked
+  SHARED.src = SILENT; SHARED.play().catch(() => { unlockVoice.done = false; });
+}
+for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, unlockVoice, { once: false, passive: true });
+function makeVoice(path) {
+  const src = new URL('/' + path, location.href).href;
+  const me = {
+    onEnded: null,
+    play(t = 0) {
+      owner = me;
+      const go = () => {
+        if (owner !== me) return;
+        try { SHARED.currentTime = t; } catch { /* metadata not ready */ }
+        const p = SHARED.play();
+        if (p) p.catch((e) => { if (owner === me && e.name !== 'NotAllowedError') setTimeout(go, 150); });
+      };
+      if (SHARED.src !== src) { SHARED.src = src; SHARED.addEventListener('loadedmetadata', go, { once: true }); SHARED.load(); }
+      else if (SHARED.readyState >= 1) go();
+      else SHARED.addEventListener('loadedmetadata', go, { once: true });
+    },
+    pause() { if (owner === me) SHARED.pause(); },
+    get playing() { return owner === me && !SHARED.paused && !SHARED.ended; },
+  };
+  return me;
+}
+
 const ease = (t) => t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -41,9 +78,9 @@ export function createStage(root, clip, opts = {}) {
   const video = root.querySelector('video'), plate = root.querySelector('.plate'), tilt = root.querySelector('.tilt');
   const ptr = root.querySelector('.ptr'), dof = root.querySelector('.dof'), bar = root.querySelector('.bar i'), statB = root.querySelector('.stat b');
   let lastStop = -1, active = false, raf = 0, t0 = 0, ready = false, muted = true, holding = false;
-  const voice = clip.audio ? new Audio('/' + clip.audio) : null; // optional voice-over, recorded with scripts/voice-studio.mjs
-  if (voice) { voice.preload = 'none'; voice.addEventListener('ended', () => { if (holding) restart(); }); }
-  const playVoice = () => { if (voice && !muted && active) { voice.currentTime = 0; voice.play().catch(() => {}); } };
+  const voice = clip.audio ? makeVoice(clip.audio) : null; // optional voice-over, recorded with scripts/voice-studio.mjs
+  if (voice) voice.onEnded = () => { if (holding) restart(); };
+  const playVoice = () => { if (voice && !muted && active) voice.play(0); };
   function restart() { holding = false; video.currentTime = clip.start; restartText(); playVoice(); if (active) video.play().catch(() => {}); }
 
   function camera(t) {
@@ -74,7 +111,7 @@ export function createStage(root, clip, opts = {}) {
     raf = requestAnimationFrame(frame);
     if (!ready) return;
     if (!holding && video.currentTime >= clip.end - 0.05) {
-      if (voice && !muted && !voice.paused && !voice.ended) { holding = true; video.pause(); } // let the voice finish
+      if (voice && !muted && voice.playing) { holding = true; video.pause(); } // let the voice finish
       else restart();
     }
     const t = Math.max(0, video.currentTime - clip.start);
@@ -111,21 +148,21 @@ export function createStage(root, clip, opts = {}) {
 function createPhoneStage(root, clip, { onEnd } = {}) {
   const video = root.querySelector('video'), cur = root.querySelectorAll('.segs i')[clip.part - 1]?.querySelector('b');
   let active = false, raf = 0, ready = false, muted = true, holding = false, ended = false;
-  const voice = clip.audio ? new Audio('/' + clip.audio) : null;
-  const playVoice = () => { if (voice && !muted && active) { voice.currentTime = 0; voice.play().catch(() => {}); } };
+  const voice = clip.audio ? makeVoice(clip.audio) : null;
+  const playVoice = () => { if (voice && !muted && active) voice.play(0); };
   const words = () => { root.classList.remove('go'); void root.offsetWidth; root.classList.add('go'); };
   const finish = () => { // the picture ended and the voice (if any) is done
     holding = false;
     if (onEnd && onEnd() !== false) { ended = true; video.pause(); return; }
     video.currentTime = clip.start; words(); playVoice(); if (active) video.play().catch(() => {});
   };
-  if (voice) voice.addEventListener('ended', () => { if (holding) finish(); });
+  if (voice) voice.onEnded = () => { if (holding) finish(); };
   function frame() {
     if (!active) return;
     raf = requestAnimationFrame(frame);
     if (!ready || ended) return;
     if (!holding && video.currentTime >= clip.end - 0.05) {
-      if (voice && !muted && !voice.paused && !voice.ended) { holding = true; video.pause(); } else finish();
+      if (voice && !muted && voice.playing) { holding = true; video.pause(); } else finish();
     }
     if (cur) cur.style.width = Math.min(100, Math.max(0, (video.currentTime - clip.start) / (clip.end - clip.start) * 100)) + '%';
   }
@@ -140,8 +177,8 @@ function createPhoneStage(root, clip, { onEnd } = {}) {
     },
     preload() { if (!video.src) { video.src = video.dataset.src; video.preload = 'metadata'; } },
     deactivate() { active = false; holding = false; cancelAnimationFrame(raf); video.pause(); voice?.pause(); },
-    setMuted(m) { muted = m; if (!voice) return; if (m || !active) voice.pause(); else { voice.currentTime = Math.max(0, video.currentTime - clip.start); voice.play().catch(() => {}); } }, // only the reel in view speaks
-    toggle() { if (video.paused) { video.play(); voice && !muted && voice.play().catch(() => {}); root.classList.remove('is-paused'); } else { video.pause(); voice?.pause(); root.classList.add('is-paused'); } },
+    setMuted(m) { muted = m; if (!voice) return; if (m || !active) voice.pause(); else voice.play(Math.max(0, video.currentTime - clip.start)); }, // only the reel in view speaks
+    toggle() { if (video.paused) { video.play(); if (voice && !muted) voice.play(Math.max(0, video.currentTime - clip.start)); root.classList.remove('is-paused'); } else { video.pause(); voice?.pause(); root.classList.add('is-paused'); } },
     resize() {},
   };
 }
