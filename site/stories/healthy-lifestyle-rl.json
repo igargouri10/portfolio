@@ -3,38 +3,38 @@
  "parts": [
   {
    "title": "The problem",
-   "start": 4.9,
-   "end": 20.7,
+   "start": 13.0,
+   "end": 35.0,
    "caption": "Can a computer agent plan small daily changes to diet, sleep and activity, without ever suggesting anything risky? This is Healthy Lifestyle RL. It says up top it is a simulation, not medical advice, and it runs in three steps."
   },
   {
    "title": "Describe a person",
-   "start": 20.7,
-   "end": 45.3,
+   "start": 35.0,
+   "end": 77.3,
    "caption": "First I describe a simulated person. Age, sex, height and weight, a goal, daily steps and sleep. I nudge the age, weight, steps and sleep with the plus and minus buttons, and the little 3D objects follow."
   },
   {
    "title": "Run and watch",
-   "start": 45.3,
-   "end": 63.6,
+   "start": 77.3,
+   "end": 96.5,
    "caption": "With the person set, I press Run. The trained PPO policy runs right in my browser, with no server. The replay steps through all 60 days, showing each choice, like rebalance carbs, plus today's state."
   },
   {
    "title": "Rule-based baseline",
-   "start": 63.6,
-   "end": 75.1,
+   "start": 96.5,
+   "end": 108.0,
    "caption": "Now I want to check it against something simple. I switch to the rule-based baseline, same person and same random seed. At day 60 it ends on 66.65 kilos and 7.9 hours of sleep, versus 67.26 and 6.7 for the agent."
   },
   {
    "title": "Compare results",
-   "start": 75.1,
-   "end": 88.3,
+   "start": 108.0,
+   "end": 119.6,
    "caption": "Back on the agent, I scroll to the totals. Reward is 188.4 for PPO against 206.1 for the rules. Safety interventions are zero days clipped out of 60, weight change is minus 0.74 kilos, mean adherence is 0.96."
   },
   {
    "title": "The honest result",
-   "start": 88.3,
-   "end": 105.3,
+   "start": 119.6,
+   "end": 133.5,
    "caption": "So on this person the simple rules win. Over 20 evaluation episodes per persona, PPO averages 203.6 reward against 207.1 for the rules. The page says so plainly: this heuristic is hard to beat on this reward."
   }
  ]

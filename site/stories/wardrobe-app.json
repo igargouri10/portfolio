@@ -4,49 +4,49 @@
   {
    "title": "Open the app",
    "start": 0,
-   "end": 9.3,
+   "end": 9.6,
    "caption": "I have a small wardrobe and every morning I ask the same thing: what do I wear? This is Wardrobe Assistant. It needs no sign-up, and it starts with an example wardrobe, so I tap See today's outfit."
   },
   {
    "title": "Pick an occasion",
-   "start": 9.3,
-   "end": 17.6,
+   "start": 9.6,
+   "end": 18,
    "caption": "Today I have a business meeting, so I pick Business out of six occasions. The outfit changes to a sweater and chinos, built only from the clean pieces in the example wardrobe."
   },
   {
    "title": "Why it works",
-   "start": 17.6,
-   "end": 25.2,
+   "start": 18,
+   "end": 25.8,
    "caption": "I want to know why this works, so I open Why this works. It lists the style rules behind the outfit, and each rule names the published guide it comes from."
   },
   {
    "title": "What is missing",
-   "start": 25.2,
-   "end": 35.3,
+   "start": 25.8,
+   "end": 36.1,
    "caption": "Now I try Formal. This wardrobe can't dress for it, so the app names what is missing: a dress shirt, trousers, a suit jacket. Each one comes with the reason and a button to find it in my size."
   },
   {
    "title": "Plan the week",
-   "start": 35.3,
-   "end": 47.5,
+   "start": 36.1,
+   "end": 49.5,
    "caption": "With today sorted, I open This week. It plans seven days from my pieces, and I lock Monday because I like it. The other days can be reshuffled around it."
   },
   {
    "title": "Try it on",
-   "start": 47.5,
-   "end": 56.5,
+   "start": 49.5,
+   "end": 67.7,
    "caption": "Before I commit, I open Try on. The outfit is drawn on a plain three D mannequin right in the browser, and I can turn it around to see it from the side."
   },
   {
    "title": "Add from a photo",
-   "start": 56.5,
-   "end": 75.0,
+   "start": 67.7,
+   "end": 86.6,
    "caption": "Now I want to add my own clothes. I choose Add from photos. The first time, the app downloads its models, about 250 megabytes. It cuts the item out on my device, detects type and color, I add my size, and it's saved. I sped up the wait."
   },
   {
    "title": "Stays in your browser",
-   "start": 75.0,
-   "end": 87.3,
+   "start": 86.6,
+   "end": 99.5,
    "caption": "The wardrobe now holds my piece, saved in this browser. The privacy page explains why: no accounts, no server copy of my clothes, photos or measurements. They stay in my browser, and I can erase them any time."
   }
  ]

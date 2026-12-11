@@ -3,38 +3,38 @@
  "parts": [
   {
    "title": "Open and create room",
-   "start": 3.6,
-   "end": 17.1,
+   "start": 0,
+   "end": 16.7,
    "caption": "I want to play a bluffing card game with a friend, each on our own phone. I open Elmakina in the browser, type my name, and create a private room. It gets a short room code and an invite link to share."
   },
   {
    "title": "A friend joins",
-   "start": 17.1,
-   "end": 26.6,
+   "start": 16.7,
+   "end": 27.3,
    "caption": "With the code shared, my friend Sam joins from another browser. My screen updates at once, over WebSockets, and the waiting room shows two players. Sam sends a message in the live game chat."
   },
   {
    "title": "Dice pick the starter",
-   "start": 26.6,
-   "end": 34.9,
-   "caption": "Now I want to start the game. I roll the dice, and the server decides who goes first. Alex rolled six, Sam rolled three, so I start."
+   "start": 27.3,
+   "end": 38.6,
+   "caption": "Now I want to start the game. I roll the dice, and the server decides who goes first. Alex rolled two, Sam rolled one, so I start."
   },
   {
    "title": "Only my own cards",
-   "start": 34.9,
-   "end": 42.8,
+   "start": 38.6,
+   "end": 50.5,
    "caption": "Once we both press Ready, each of us is dealt three private cards. The server keeps the deck and Sam's hand hidden from my screen. It is my turn, and the action buttons are listed."
   },
   {
    "title": "A claim and a bluff",
-   "start": 42.8,
-   "end": 52.4,
+   "start": 50.5,
+   "end": 61.4,
    "caption": "I claim Thief against Sam. That claim could be a bluff, because the server only lets Sam challenge it or allow it. Sam allows it, and the move goes through."
   },
   {
    "title": "The shared game log",
-   "start": 52.4,
-   "end": 60.8,
+   "start": 61.4,
+   "end": 71.0,
    "caption": "To finish, I look at the game log. Every move is written there for both of us: the dice, the start, my Thief claim, and Alex stole two coins from Sam. One full round, live, on a phone."
   }
  ]

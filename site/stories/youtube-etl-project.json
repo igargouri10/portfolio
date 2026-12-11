@@ -4,43 +4,43 @@
   {
    "title": "The problem",
    "start": 0.0,
-   "end": 8.9,
+   "end": 9.3,
    "caption": "Raw channel data is messy, so I built a small pipeline: extract, transform, load. I run it in offline demo mode with synthetic records, so no API key is needed."
   },
   {
    "title": "Run the pipeline",
-   "start": 8.9,
-   "end": 18.2,
+   "start": 9.3,
+   "end": 18.6,
    "caption": "I run one command. The live API step is skipped, the data is cleaned, saved to a CSV file, and loaded into a SQLite database. The last line says the ETL completed."
   },
   {
    "title": "The cleaned CSV",
-   "start": 18.2,
-   "end": 27.2,
+   "start": 18.6,
+   "end": 27.7,
    "caption": "Now I look at the cleaned file the pipeline wrote. Three videos, each with a title, a publish time, and a new column the transform step worked out: the day of the week."
   },
   {
    "title": "Loaded into SQLite",
-   "start": 27.2,
-   "end": 40.5,
+   "start": 27.7,
+   "end": 37.7,
    "caption": "I also want to check the database. A quick SQL query on the SQLite file returns the same three videos with their publishing days: Friday, Wednesday and Monday."
   },
   {
    "title": "Open the dashboard",
-   "start": 40.5,
-   "end": 49.0,
+   "start": 37.7,
+   "end": 46.2,
    "caption": "With the data stored, I open the Streamlit dashboard. It reads straight from that database and warns me this is synthetic demo data. Total videos: three."
   },
   {
    "title": "The video table",
-   "start": 49.0,
-   "end": 60.5,
+   "start": 46.2,
+   "end": 57.8,
    "caption": "Below that is the table of videos. I tap a cell and move right to see the publish time, the channel, and the publishing day for each row."
   },
   {
    "title": "Videos by day",
-   "start": 60.5,
-   "end": 70.8,
+   "start": 57.8,
+   "end": 68.3,
    "caption": "Finally I scroll to the chart. It counts videos by publishing day: one on Friday, one on Monday, one on Wednesday. Raw data in, an answer out."
   }
  ]

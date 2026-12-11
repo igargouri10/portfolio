@@ -66,9 +66,9 @@ const reelsHtml = ids.map((id, i) => {
   </section>`;
 }).join('');
 
-const cta = `<section class="cta" id="cta" aria-label="Get in touch">
+const cta = `<section class="cta" id="cta" aria-label="Contact and resumes">
   <p class="eyebrow">That's all ${ids.length} projects</p>
-  <h2>Want to talk?</h2>
+  <h2>Open to data quality and data engineering roles</h2>
   <p class="bio">Open to relocation. ${esc(STATUS.replace('Open to relocation. ', ''))}</p>
   <div class="cta-links">
     <a class="big" href="${LINKS.linkedin}" target="_blank" rel="me noopener">LinkedIn</a>

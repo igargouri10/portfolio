@@ -65,7 +65,7 @@ await wait(2500);
 // 5. Delivery cost
 chapter("Seeing the delivery cost");
 await tap(page.locator("#quote"));
-await page.waitForFunction(() => /\S/.test(document.querySelector("#bag-summary-status")?.textContent ?? ""));
+await page.waitForFunction(() => /\S/.test(document.querySelector("#bag-summary-status")?.textContent ?? "") && !document.querySelector("#quote")?.disabled, null, { timeout: 120000 });
 await page.locator("#bag-delivery").scrollIntoViewIfNeeded();
 await wait(3500);
 await scroll(250, 900); await wait(2500);

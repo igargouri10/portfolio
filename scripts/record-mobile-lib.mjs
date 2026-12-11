@@ -26,7 +26,7 @@ const rippleScript = () => {
 export async function startStory(out, { colorScheme = "light", locale = "en-US" } = {}) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  const browser = await chromium.launch({ args: ["--force-device-scale-factor=2"] }); // makes the screencast deliver true 2x frames (780x1688)
+  const browser = await chromium.launch({ args: ["--force-device-scale-factor=2", "--disable-frame-rate-limit", "--disable-gpu-vsync"] }); // makes the screencast deliver true 2x frames (780x1688)
   const context = await browser.newContext({
     viewport: VIEW, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme, locale,
     userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",
@@ -34,7 +34,7 @@ export async function startStory(out, { colorScheme = "light", locale = "en-US" 
   await context.addInitScript(rippleScript);
   const page = await context.newPage();
   // Playwright's recordVideo is blurry on a phone. A CDP screencast with the browser forced to 2x delivers true 780x1688
-  // frames at the compositor rate (60 fps while the page moves); frames are written to disk as they arrive.
+  // frames at the compositor rate (up to ~130 per second while the page moves, frame-rate limit and vsync disabled); frames are written to disk as they arrive.
   const cdp = await context.newCDPSession(page);
   const framesDir = join(out, "frames");
   mkdirSync(framesDir, { recursive: true });
@@ -61,7 +61,7 @@ export async function startStory(out, { colorScheme = "light", locale = "en-US" 
     const total = now();
     await cdp.send("Page.stopScreencast").catch(() => {}); await Promise.all(writes);
     await context.close(); await browser.close();
-    // each frame is held until the next one; a constant 60 fps H.264 file comes out
+    // each frame is held until the next one; a constant 120 fps H.264 file comes out
     const list = [];
     stamps.forEach((st, i) => {
       const start = i === 0 ? 0 : st, end = i + 1 < stamps.length ? stamps[i + 1] : total;
@@ -69,7 +69,7 @@ export async function startStory(out, { colorScheme = "light", locale = "en-US" 
     });
     list.push(`file 'frames/f${String(stamps.length - 1).padStart(6, "0")}.jpg'`);
     writeFileSync(join(out, "frames.txt"), list.join("\n"));
-    execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", join(out, "frames.txt"), "-t", total.toFixed(3), "-vf", "fps=60,format=yuv420p", "-c:v", "libx264", "-crf", "24", "-preset", "medium", "-movflags", "+faststart", join(out, "raw.mp4")]);
+    execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", join(out, "frames.txt"), "-t", total.toFixed(3), "-vf", "fps=120,format=yuv420p", "-c:v", "libx264", "-crf", "24", "-preset", "medium", "-movflags", "+faststart", join(out, "raw.mp4")]);
     rmSync(framesDir, { recursive: true, force: true });
     writeFileSync(join(out, "chapters.json"), JSON.stringify(chapters.map((c) => ({ ...c, start: +c.start.toFixed(2), end: +c.end.toFixed(2) })), null, 1));
     console.log("wrote", join(out, "raw.mp4"), `(${stamps.length} frames, ${total.toFixed(1)} s)`);
