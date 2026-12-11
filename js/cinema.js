@@ -12,6 +12,8 @@ export function stageHtml(clip) {
   return `<div class="cine" data-n="${clip.n}">
     <div class="cam"><div class="tilt"><div class="plate"><video playsinline muted preload="none" poster="/${esc(clip.poster)}" data-src="/${esc(clip.video)}" aria-label="${esc(clip.title)}"></video></div></div></div>
     <div class="dof" aria-hidden="true"></div><div class="vig" aria-hidden="true"></div>
+    <div class="logo" aria-hidden="true"><i>${esc(clip.mark || "")}</i></div>
+    <div class="ptr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 2l17 8-7 2-3 7z" fill="#fff" stroke="#04100a" stroke-width="1.4" stroke-linejoin="round"/></svg><b></b></div>
     ${clip.stat ? `<div class="stat" aria-hidden="true"><b data-n="${clip.stat.n}" data-suffix="${esc(clip.stat.suffix || '')}">0${esc(clip.stat.suffix || '')}</b><span>${esc(clip.stat.label)}</span></div>` : ''}
     <p class="cine-cap">${words}</p>
     <span class="bar"><i></i></span><span class="paused" aria-hidden="true">▶</span>
@@ -20,8 +22,8 @@ export function stageHtml(clip) {
 
 export function createStage(root, clip) {
   const video = root.querySelector('video'), plate = root.querySelector('.plate'), tilt = root.querySelector('.tilt');
-  const dof = root.querySelector('.dof'), bar = root.querySelector('.bar i'), statB = root.querySelector('.stat b');
-  let active = false, raf = 0, t0 = 0, ready = false, muted = true, holding = false;
+  const ptr = root.querySelector('.ptr'), dof = root.querySelector('.dof'), bar = root.querySelector('.bar i'), statB = root.querySelector('.stat b');
+  let lastStop = -1, active = false, raf = 0, t0 = 0, ready = false, muted = true, holding = false;
   const voice = clip.audio ? new Audio('/' + clip.audio) : null; // optional voice-over, recorded with scripts/voice-studio.mjs
   if (voice) { voice.preload = 'none'; voice.addEventListener('ended', () => { if (holding) restart(); }); }
   const playVoice = () => { if (voice && !muted && active) { voice.currentTime = 0; voice.play().catch(() => {}); } };
@@ -40,11 +42,14 @@ export function createStage(root, clip) {
     const ccx = Math.min(1280 - hw, Math.max(hw, cx)), ccy = Math.min(720 - hh, Math.max(hh, cy));
     plate.style.transform = `translate(${W / 2 - ccx * s}px, ${H / 2 - ccy * s}px) scale(${s})`;
     tilt.style.transform = `rotateX(${lerp(a.tilt[0], b.tilt[0], k)}deg) rotateY(${lerp(a.tilt[1], b.tilt[1], k)}deg) scale(1.05)`;
-    dof.style.setProperty('--fx', lerp(a.focus[0], b.focus[0], k) * 100 + '%');
-    dof.style.setProperty('--fy', lerp(a.focus[1], b.focus[1], k) * 100 + '%');
+    const fx = lerp(a.focus[0], b.focus[0], k) * 100, fy = lerp(a.focus[1], b.focus[1], k) * 100;
+    dof.style.setProperty('--fx', fx + '%'); dof.style.setProperty('--fy', fy + '%');
+    ptr.style.setProperty('--px', Math.min(88, Math.max(12, fx + 6)) + '%'); ptr.style.setProperty('--py', Math.min(70, Math.max(18, fy + 6)) + '%');
+    const si = S.indexOf(a);
+    if (si !== lastStop) { lastStop = si; if (si > 0 || t > 0.1) { ptr.classList.remove('click'); void ptr.offsetWidth; setTimeout(() => ptr.classList.add('click'), 700); } }
   }
   function restartText() {
-    root.classList.remove('go'); void root.offsetWidth; root.classList.add('go');
+    root.classList.remove('go'); void root.offsetWidth; root.classList.add('go'); lastStop = -1;
     t0 = performance.now();
   }
   function frame(now) {

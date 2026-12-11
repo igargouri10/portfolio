@@ -120,6 +120,6 @@ Object.assign(CINEMATIC, {
 
 // Attach cinematic clips (with the same poster and video as the project).
 for (const [id, list] of Object.entries(CINEMATIC)) {
-  PROJECTS[id].clips = list.map((c, i) => ({ ...c, n: i, video: PROJECTS[id].video, poster: PROJECTS[id].poster, seconds: Math.round(c.end - c.start), thumb: `walkthroughs/clips/${PROJECTS[id].repo}-${i + 1}.jpg`, cinematic: true, key: `${PROJECTS[id].repo}-${i + 1}`, ...(AUDIO[`${PROJECTS[id].repo}-${i + 1}`] ? { audio: `walkthroughs/audio/${PROJECTS[id].repo}-${i + 1}.m4a`, audioSeconds: AUDIO[`${PROJECTS[id].repo}-${i + 1}`] } : {}) }));
+  PROJECTS[id].clips = list.map((c, i) => ({ ...c, n: i, video: PROJECTS[id].video, poster: PROJECTS[id].poster, seconds: Math.round(c.end - c.start), thumb: `walkthroughs/clips/${PROJECTS[id].repo}-${i + 1}.jpg`, cinematic: true, mark: initials(id), key: `${PROJECTS[id].repo}-${i + 1}`, ...(AUDIO[`${PROJECTS[id].repo}-${i + 1}`] ? { audio: `walkthroughs/audio/${PROJECTS[id].repo}-${i + 1}.m4a`, audioSeconds: AUDIO[`${PROJECTS[id].repo}-${i + 1}`] } : {}) }));
 }
 export const isCinematic = (id) => !!PROJECTS[id].clips;
