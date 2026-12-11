@@ -60,32 +60,55 @@ export function sequenceSvg(d) {
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${X(d.title)}">${DEFS(id)}${body}</svg>`;
 }
 
-// Boxes laid out in two columns, joined by straight lines clipped to the box edges. Used for ER and class diagrams.
+// Boxes in one or two columns. Lines are routed through the gutter between columns (or the outer margin for boxes in the
+// same column) so they never cross a box, and each line carries a numbered badge; the text of every relation is listed
+// below the diagram so no label is ever drawn over a box. Used for ER and class diagrams.
 function boxesSvg(title, boxes, rels) {
-  const id = 'bx' + uid++, W = 400, cols = boxes.length <= 2 ? 1 : 2, gap = 44, bw = (W - 16 - (cols - 1) * gap) / cols;
-  const sized = boxes.map((b) => ({ ...b, h: 26 + Math.max(1, b.rows.length) * 13 + 6 }));
-  const pos = {}, colY = Array(cols).fill(8);
+  const id = 'bx' + uid++, W = 400, cols = boxes.length <= 2 ? 1 : 2, M = cols === 1 ? 30 : 26, gap = 60, bw = (W - 2 * M - (cols - 1) * gap) / cols;
+  const sized = boxes.map((b) => ({ ...b, h: 26 + Math.max(1, b.rows.length) * 13 + 6, ports: { L: 0, R: 0 } }));
+  const pos = {}, colY = Array(cols).fill(10);
   sized.forEach((b, i) => {
     const c = i % cols; // fill row by row so related boxes sit near each other in the listed order
-    b.x = 8 + c * (bw + gap); b.y = colY[c]; colY[c] += b.h + 30; pos[b.key || b.name] = b;
+    b.c = c; b.x = M + c * (bw + gap); b.y = colY[c]; colY[c] += b.h + 26; pos[b.key || b.name] = b;
   });
-  const H = Math.max(...colY) - 22;
-  const edge = (p, q) => { // point on p's border toward q's centre
-    const pc = [p.x + bw / 2, p.y + p.h / 2], qc = [q.x + bw / 2, q.y + q.h / 2], dx = qc[0] - pc[0], dy = qc[1] - pc[1];
-    const t = Math.min(dx ? (bw / 2) / Math.abs(dx) : Infinity, dy ? (p.h / 2) / Math.abs(dy) : Infinity);
-    return [pc[0] + dx * t, pc[1] + dy * t];
-  };
-  let out = '';
+  const boxH = Math.max(...colY) - 16;
+  const portY = (b, side) => b.y + Math.min(b.h - 8, 30 + b.ports[side]++ * 10); // spread attach points down a side
+  let lines = '', badges = '', legend = [], n = 0;
+  const laneL = [], laneR = [];
   for (const r of rels) {
     const p = pos[r.from], q = pos[r.to];
-    if (!p || !q) continue;
-    const [x1, y1] = edge(p, q), [x2, y2] = edge(q, p), mx = (x1 + x2) / 2, my = (y1 + y2) / 2, lab = [r.card, r.label].filter(Boolean).join(' ');
-    out += `<path class="d-arrow" d="M${x1} ${y1} L${x2} ${y2}" marker-end="url(#${id})"/><text class="d-rel" x="${mx}" y="${my - 3}" text-anchor="middle">${X(lab)}</text>`;
+    if (!p || !q || p === q) continue;
+    n++;
+    let d, bx, by;
+    if (p.c !== q.c) { // between columns: leave the facing side, run down a lane in the gutter, enter the facing side
+      const right = p.c < q.c, x1 = right ? p.x + bw : p.x, x2 = right ? q.x : q.x + bw, y1 = portY(p, right ? 'R' : 'L'), y2 = portY(q, right ? 'L' : 'R');
+      const gx = M + bw + gap / 2 + ((n % 5) - 2) * 8;
+      d = `M${x1} ${y1} L${gx} ${y1} L${gx} ${y2} L${x2} ${y2}`; bx = gx; by = (y1 + y2) / 2;
+    } else { // same column: loop out through the outer margin
+      const left = p.c === 0, x1 = left ? p.x : p.x + bw, y1 = portY(p, left ? 'L' : 'R'), y2 = portY(q, left ? 'L' : 'R');
+      const lane = (left ? laneL : laneR); lane.push(1);
+      const off = 6 + (lane.length % 3) * 6, lx = left ? x1 - off : x1 + off;
+      d = `M${x1} ${y1} L${lx} ${y1} L${lx} ${y2} L${x1} ${y2}`; bx = lx; by = (y1 + y2) / 2;
+    }
+    lines += `<path class="d-arrow" d="${d}" marker-end="url(#${id})"/>`;
+    badges += `<circle class="d-badge" cx="${bx}" cy="${by}" r="6.5"/><text class="d-badge-t" x="${bx}" y="${by + 3}" text-anchor="middle">${n}</text>`;
+    const txt = [r.card, r.label].filter(Boolean).join(' ');
+    legend.push([n, `${p.key || p.name} → ${q.key || q.name}${txt ? ': ' + txt : ''}`]);
   }
+  let out = lines;
   for (const b of sized) {
-    out += `<rect class="d-node" x="${b.x}" y="${b.y}" width="${bw}" height="${b.h}" rx="8"/><text class="d-title" x="${b.x + 8}" y="${b.y + 16}">${X(b.name)}</text><line class="d-life" x1="${b.x}" y1="${b.y + 22}" x2="${b.x + bw}" y2="${b.y + 22}"/>`;
-    b.rows.forEach((r, k) => { out += `<text class="d-field" x="${b.x + 8}" y="${b.y + 36 + k * 13}">${X(r.length > 34 ? r.slice(0, 33) + '…' : r)}</text>`; });
+    out += `<rect class="d-node" x="${b.x}" y="${b.y}" width="${bw}" height="${b.h}" rx="8"/><text class="d-title" x="${b.x + 8}" y="${b.y + 16}">${X(b.name.length > 30 ? b.name.slice(0, 29) + '…' : b.name)}</text><line class="d-life" x1="${b.x}" y1="${b.y + 22}" x2="${b.x + bw}" y2="${b.y + 22}"/>`;
+    b.rows.forEach((r, k) => { out += `<text class="d-field" x="${b.x + 8}" y="${b.y + 36 + k * 13}">${X(r.length > 30 ? r.slice(0, 29) + '…' : r)}</text>`; });
   }
+  out += badges;
+  let y = boxH + 14;
+  for (const [i, t] of legend) {
+    const ls = wrapText(t, 66);
+    out += `<circle class="d-badge" cx="14" cy="${y - 3}" r="6.5"/><text class="d-badge-t" x="14" y="${y}" text-anchor="middle">${i}</text>`;
+    ls.forEach((l, k) => { out += `<text class="d-rel" x="26" y="${y + k * 11}">${X(l)}</text>`; });
+    y += ls.length * 11 + 5;
+  }
+  const H = legend.length ? y + 2 : boxH;
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${X(title)}">${DEFS(id)}${out}</svg>`;
 }
 export const erSvg = (d) => boxesSvg(d.title, d.entities.map((e) => ({ name: e.name, rows: e.fields })), d.relations);
