@@ -42,5 +42,5 @@ test('monochrome', () => {
 });
 
 test('status line is the plan\'s', () => {
-  assert.equal(STATUS, 'Open to relocation. Available February 2027; F-1 OPT, eligible for the 24-month STEM OPT extension.');
+  assert.equal(STATUS, 'Authorized to work in the U.S. Open to relocation.');
 });
