@@ -49,6 +49,12 @@ export const DIAGRAMS = {
     ['Graph', ['Courses, prerequisites, blocked courses']],
     ['View', ['Hover to trace', 'Longest prerequisite chain']],
   ] },
+  lakehouse: { kind: 'Medallion', layers: [
+    ['Bronze', ['Raw StatsBomb JSON in a Unity Catalog volume', 'Delta tables']],
+    ['Silver', ['Flattened, typed events (PySpark)']],
+    ['Gold', ['Shots, team-matches, player totals']],
+    ['Gate', ['Quality checks task (Databricks Job)']],
+  ] },
   youtube: { kind: 'ETL', layers: [
     ['Extract', ['YouTube Data API']],
     ['Transform', ['pandas cleaning']],
