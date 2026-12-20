@@ -20,10 +20,11 @@ export const PROJECTS = {
   lakehouse: {
     short: 'Lakehouse',
     title: 'StatsBomb lakehouse on Databricks', repo: 'statsbomb-lakehouse',
+    live: 'https://public.tableau.com/app/profile/ismail.gargouri/viz/WorldCup2022ShotsandxGStatsBombLakehouse/WorldCup2022xG',
     video: 'walkthroughs/statsbomb-lakehouse.mp4', poster: 'walkthroughs/statsbomb-lakehouse.jpg',
-    text: 'PySpark medallion pipeline on Databricks for all 64 matches of the 2022 World Cup: bronze, silver and gold Delta tables in Unity Catalog, run as a 4-task Databricks Job that ends in a data-quality gate.',
+    text: 'PySpark medallion pipeline on Databricks for all 64 matches of the 2022 World Cup: bronze, silver and gold Delta tables in Unity Catalog, run as a 4-task Databricks Job that ends in a data-quality gate. The gold tables feed a Tableau Public xG dashboard.',
     results: '234,637 events; event goals reconciled with all 64 official scores',
-    stack: ['PySpark', 'Databricks', 'Delta Lake', 'Unity Catalog', 'StatsBomb open data', 'pytest'],
+    stack: ['PySpark', 'Databricks', 'Delta Lake', 'Unity Catalog', 'Tableau Public', 'StatsBomb open data', 'pytest'],
   },
   lifestyle: {
     short: 'Safe RL',
@@ -98,7 +99,7 @@ export const ROLES = {
     resume: 'resumes/Ismail_Gargouri_Resume_Data_Analyst_BI.pdf',
     order: ['kitchen', 'potato', 'elt', 'curriculum', 'lifestyle', 'lakehouse', 'wardrobe', 'skinshop', 'dam3a', 'elmakina', 'gradcam', 'youtube'],
     skills: [
-      { group: 'Analysis & BI', items: ['SQL', 'Power BI', 'Excel (pivot tables)', 'Python (pandas)'] },
+      { group: 'Analysis & BI', items: ['SQL', 'Power BI', 'Tableau', 'Excel (pivot tables)', 'Python (pandas)'] },
       { group: 'Data quality', items: ['Data validation', 'Data reconciliation', 'Anomaly detection', 'dbt tests', 'Batch traceability'] },
       { group: 'Systems', items: ['SAP', 'Fusionware', 'Databricks', 'PostgreSQL', 'Snowflake', 'Git', 'Docker'] },
       { group: 'Statistics', items: ['Forecasting', 'Time-series validation', 'Confidence intervals'] },
