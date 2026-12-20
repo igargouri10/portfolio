@@ -3,7 +3,7 @@ import { AUDIO } from './audio.mjs';
 import { STORIES } from './stories.mjs';
 import { PROJECTS } from './data.mjs';
 
-const SECONDS = { kitchen: 58, elt: 57, lifestyle: 64, wardrobe: 70, dam3a: 117, skinshop: 50, potato: 51, curriculum: 45, youtube: 43, gradcam: 46, elmakina: 52 };
+const SECONDS = { kitchen: 58, elt: 57, lifestyle: 64, wardrobe: 70, dam3a: 117, skinshop: 50, potato: 51, curriculum: 45, youtube: 43, gradcam: 46, elmakina: 52, lakehouse: 21 };
 
 export const slug = (id) => PROJECTS[id].repo;
 export const idBySlug = (s) => Object.keys(PROJECTS).find((id) => PROJECTS[id].repo === s);
