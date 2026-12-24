@@ -1,5 +1,7 @@
 import { wants3D } from './capability.js';
 import { initTopbar, setView } from './ui.js';
+import { initPress, magnetic } from './motion.js';
+import { initFilter } from './filter.js';
 
 const role = document.currentScript?.dataset.role
   || document.querySelector('script[data-role]')?.dataset.role;
@@ -7,6 +9,9 @@ const stage = document.getElementById('stage');
 const toggle = document.getElementById('view-toggle');
 
 initTopbar(document);
+initPress();
+magnetic(document.getElementById('cv'));
+initFilter(document.getElementById('projects'));
 
 let saved = null;
 try { saved = sessionStorage.getItem('view'); } catch {}

@@ -2,6 +2,7 @@
 // Scroll, swipe or arrows make him run and the row speed up; hovering a screen stops him; clicking one
 // opens its walkthrough video. Without WebGL, or with reduced motion, the page stays a plain grid.
 import { wantsGallery, onContextLost } from './capability.js';
+import { initPress } from './motion.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const root = document.documentElement;
@@ -9,6 +10,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const damp = (k, dt) => 1 - Math.exp(-k * dt);
 
 root.classList.add('js');
+initPress();
 
 // ---------- Theme pill ----------
 const themeBtn = $('#theme');
