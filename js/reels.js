@@ -1,9 +1,10 @@
 // Reels home: profile header, project highlights, one snap page per project, then a call to action.
-import { PROJECTS, LINKS, STATUS } from '/site/data.mjs';
+import { PROJECTS, PROJECT_COUNT, LINKS, STATUS } from '/site/data.mjs';
 import { DIAGRAMS } from '/site/diagrams.mjs';
 import { diagramSvg } from '/site/diagram-svg.mjs';
 import { slug, initials, clipsFor, mmss, isCinematic } from '/site/clips.mjs';
 import { stageHtml, createStage } from '/js/cinema.js';
+import { initPress, countTo, magnetic, spotlight } from '/js/motion.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const ids = Object.keys(PROJECTS);
@@ -31,7 +32,7 @@ const profile = `<section class="profile" id="profile" aria-label="Profile">
   </div>
   <h1>Ismail Gargouri</h1>
   <p class="role">Data quality · Data engineering · Football data</p>
-  <p class="bio">I test data before anyone sees it. Eleven projects, each with a walkthrough: scroll to watch, tap a project name for its profile.</p>
+  <p class="bio">I test data before anyone sees it. ${PROJECT_COUNT} projects, each with a walkthrough: scroll to watch, tap a project name for its profile.</p>
   <p class="status">${esc(STATUS)}</p>
   <div class="p-btns">
     <details class="menu"><summary>Resume</summary><div>${resumeLinks('')}</div></details>
@@ -53,12 +54,13 @@ const reelsHtml = ids.map((id, i) => {
     <a class="acct" href="/p/${slug(id)}"><span class="acct-l">${avatar(id)}<span><b>@${esc(slug(id))}</b><i>${esc(p.short || '')}</i></span></span><span class="acct-r">View profile</span></a>
     ${cine ? `<div class="cine-wrap">${stageHtml(clip)}</div>` : `<div class="clip"><video playsinline muted loop preload="none" poster="/${esc(clip.poster)}" data-src="/${esc(clip.video)}" aria-label="Walkthrough video of ${esc(p.title)}"></video><span class="bar"><i></i></span><span class="paused" aria-hidden="true"></span></div>`}
     <div class="rail">
-      <button type="button" class="r-btn mute" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg><span>Sound</span></button>
+      <button type="button" class="r-btn mute" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16 9a4 4 0 0 1 0 6"/><path class="on far" d="M18.5 6.5a8 8 0 0 1 0 11"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg><span>Sound</span></button>
       <button type="button" class="r-btn dia" aria-label="Diagram"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v3.5h11V15"/></svg><span>Diagram</span></button>
     </div>
     <div class="info">
       <p class="num">${story ? `Part 1 of ${clip.parts} · next: ${esc(clip.next || '')}` : `${pad(i + 1)} / ${pad(ids.length)} · ${mmss(clip.seconds)}${cine ? ` · ${esc(clip.title)}` : ''}`}</p>
-      <h2>${esc(p.title)}</h2>
+      <div class="info-head"><h2>${esc(p.title)}</h2><button type="button" class="more" aria-expanded="false" aria-controls="more-${i}" aria-label="Details of ${esc(p.title)}"><i aria-hidden="true"></i></button></div>
+      <div class="more-box" id="more-${i}"><div class="more-in"><p>${esc(p.text)}</p>${story && p.results ? `<p class="more-res">${esc(p.results)}</p>` : ''}<p class="more-tools">${(story ? p.stack : p.stack.slice(4)).map(esc).join(' · ')}</p></div></div>
       <p class="text">${esc(story ? p.premise : (p.results || p.text))}</p>
       <ul class="chips">${p.stack.slice(0, 4).map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
       <p class="acts">${story ? `<a class="story-btn" href="/p/${slug(id)}#story">Watch the story</a>` : ''}${links.join('')}</p>
@@ -94,13 +96,14 @@ function load(i) {
 }
 function show(i) {
   if (i === cur) return;
+  if (cur >= 0) setMore(cur, false);
   cur = i;
   videos.forEach((v, k) => { if (k !== i) { if (stages[k]) stages[k].deactivate(); else v.pause(); } reels[k].classList.toggle('is-on', k === i); });
   for (const k of [i - 1, i, i + 1]) if (k >= 0 && k < ids.length) load(k);
   const v = videos[i];
   if (stages[i]) stages[i].activate(muted);
   else { v.muted = muted; v.currentTime = 0; v.play().then(() => reels[i].classList.remove('is-paused')).catch(() => reels[i].classList.add('is-paused')); }
-  $('#cur').textContent = pad(i + 1);
+  countTo($('#cur'), i + 1, { pad: 2 });
   const html = diagramHtml(i);
   side.innerHTML = html; side.classList.toggle('empty', !html);
   if (!sheet.hidden) fillSheet();
@@ -123,12 +126,18 @@ feed.addEventListener('click', (e) => {
   const v = videos[+r.dataset.i];
   if (e.target.closest('.mute')) { setMuted(!muted); return; }
   if (e.target.closest('.dia')) { openSheet(); return; }
+  if (e.target.closest('.more')) { setMore(+r.dataset.i); return; }
   if (e.target.closest('a')) return;
   if (e.target.closest('.cine')) { stages[+r.dataset.i].toggle(); return; }
   if (e.target.closest('.clip')) {
     if (v.paused) { v.play(); r.classList.remove('is-paused'); } else { v.pause(); r.classList.add('is-paused'); }
   }
 });
+// The info card of a reel grows into the project's description, result and tools.
+function setMore(i, open = !reels[i].classList.contains('is-more')) {
+  reels[i].classList.toggle('is-more', open);
+  $('.more', reels[i]).setAttribute('aria-expanded', String(open));
+}
 function setMuted(m) {
   muted = m;
   videos.forEach((v) => { v.muted = m; });
@@ -153,13 +162,18 @@ function closeSheet() { sheet.hidden = true; }
 $('#sheet-close').addEventListener('click', closeSheet);
 addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('summary')) return;
-  if (e.key === 'Escape') { closeSheet(); toggleIsland(false); }
+  if (e.key === 'Escape') { closeSheet(); toggleIsland(false); if (cur >= 0) setMore(cur, false); }
   else if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); goto(Math.max(cur, 0) + (feed.scrollTop < reels[0].offsetTop - 40 ? 0 : 1)); }
   else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); if (cur <= 0) feed.scrollTo({ top: 0, behavior: 'smooth' }); else goto(cur - 1); }
   else if (e.key === 'm') setMuted(!muted);
   else if (e.key === 'd' && matchMedia('(max-width: 1100px)').matches) (sheet.hidden ? openSheet() : closeSheet());
 });
 feed.addEventListener('scroll', () => { $('#hint').classList.add('gone'); }, { once: true });
+
+initPress();
+for (const b of feed.querySelectorAll('.stats b')) countTo(b, +b.textContent, { from: 0 });
+magnetic($('#profile .menu summary')); magnetic($('#profile a.btn'));
+spotlight($('#profile'));
 
 const start = ids.findIndex((id) => slug(id) === location.hash.slice(1));
 if (start >= 0) reels[start].scrollIntoView(); else show(0);

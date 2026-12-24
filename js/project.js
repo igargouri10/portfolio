@@ -2,17 +2,54 @@
 import { PROJECTS } from '/site/data.mjs';
 import { clipsFor } from '/site/clips.mjs';
 import { stageHtml, createStage } from '/js/cinema.js';
+import { initPress, spotlight, reduced } from '/js/motion.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const tabs = [...document.querySelectorAll('[role=tab]')];
 const panels = tabs.map((t) => $('#' + t.getAttribute('aria-controls')));
 document.documentElement.classList.add('js');
-function select(i) {
-  tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); panels[k].hidden = k !== i; });
+// The panels sit side by side on one track, so a later tab comes in from the right and an earlier one from the left. The
+// position on the track is read from the screen each time: pressing another tab half way carries on from there.
+const tablist = $('[role=tablist]'), pager = $('.panels');
+let active = 0;
+function settle() {
+  panels.forEach((p, k) => { p.hidden = k !== active; p.inert = false; p.style.transform = ''; p.style.transition = ''; });
 }
+function placeInk() { // one underline, moved and resized to the label of the selected tab
+  const r = document.createRange(); r.selectNodeContents(tabs[active]);
+  const a = r.getBoundingClientRect(), b = tablist.getBoundingClientRect();
+  if (!b.width) return;
+  tablist.style.setProperty('--ink-x', `${a.left - b.left}px`);
+  tablist.style.setProperty('--ink-w', String(a.width / b.width));
+}
+function select(i) {
+  const from = active; active = i;
+  tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+  placeInk();
+  const W = pager.clientWidth, at = from - new DOMMatrix(getComputedStyle(panels[from]).transform).e / (W || 1);
+  if (reduced() || Math.abs(at - i) < 0.001) { settle(); return; }
+  const lo = Math.min(Math.floor(at), i), hi = Math.max(Math.ceil(at), i);
+  panels.forEach((p, k) => {
+    p.hidden = k < lo || k > hi; p.inert = k !== i;
+    p.style.transition = 'none'; p.style.transform = `translateX(${(k - at) * 100}%)`;
+  });
+  void pager.offsetWidth;
+  panels.forEach((p, k) => { p.style.transition = ''; p.style.transform = `translateX(${(k - i) * 100}%)`; });
+}
+pager.addEventListener('transitionend', (e) => { if (e.target === panels[active] && e.propertyName === 'transform') settle(); });
 tabs.forEach((t, i) => t.addEventListener('click', () => select(i)));
+tablist.addEventListener('keydown', (e) => {
+  const to = { ArrowRight: (active + 1) % tabs.length, ArrowLeft: (active + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+  if (to === undefined) return;
+  e.preventDefault(); select(to); tabs[to].focus();
+});
 select(0);
+document.fonts?.ready.then(placeInk);
+addEventListener('resize', placeInk);
+requestAnimationFrame(() => requestAnimationFrame(() => tablist.classList.add('is-ready'))); // the first placement does not slide
+initPress();
+spotlight($('.p-head'));
 
 const player = $('#player'), holder = $('#p-stage');
 let opener = null, items = [], io = null, cur = -1, muted = false;
