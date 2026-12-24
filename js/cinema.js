@@ -41,6 +41,7 @@ function makeVoice(path) {
   return me;
 }
 
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const ease = (t) => t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -118,7 +119,7 @@ export function createStage(root, clip, opts = {}) {
     camera(t);
     bar.style.width = Math.min(100, t / (clip.end - clip.start) * 100) + '%';
     if (statB) {
-      const e = Math.min(1, (now - t0) / 1100), n = +statB.dataset.n;
+      const e = calm.matches ? 1 : Math.min(1, (now - t0) / 1100), n = +statB.dataset.n;
       statB.textContent = Math.round(n * (1 - (1 - e) ** 3)) + statB.dataset.suffix;
     }
   }

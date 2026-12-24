@@ -61,6 +61,11 @@ export async function run() {
     await page.locator('.reel').first().waitFor({ timeout: 10000 });
     await page.waitForTimeout(800);
   }, { viewport: { width: 390, height: 844 } }]);
+  cases.push(['/ (phone, reel details open)', async (page) => {
+    await page.goto(`${server.url}/#kitchen-guide`);
+    await page.locator('.reel .more').first().click();
+    await page.waitForTimeout(800);
+  }, { viewport: { width: 390, height: 844 } }]);
   cases.push(['/p/kitchen-guide (reels tab)', async (page) => {
     await page.goto(`${server.url}/p/kitchen-guide`);
     await page.waitForTimeout(500);

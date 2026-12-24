@@ -4,7 +4,7 @@ Static site served by Vercel straight from the repo. Pages are generated from `t
 
 ## Paths
 
-- `/` is a walking gallery: a 3D avatar walks in place in front of a drifting row of the 11 project screens. Scroll, swipe or the arrow keys make him run; hover stops him; a click opens that project's walkthrough video. The header links to the three role sites.
+- `/` is a walking gallery: a 3D avatar walks in place in front of a drifting row of the project screens. Scroll, swipe or the arrow keys make him run; hover stops him; a click opens that project's walkthrough video. The header links to the three role sites.
 - `/data-analyst` is the Data Analyst & BI site.
 - `/data-engineer` is the Data Engineer site.
 - `/football-data` is the Football Data site.
