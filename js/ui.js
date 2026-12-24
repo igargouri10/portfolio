@@ -29,8 +29,9 @@ function build(name) {
   const body = document.createElement('div');
   body.className = 'sheet-body';
   for (const child of src.children) {
-    if (child.matches('h2')) continue;
+    if (child.matches('h2, .filters')) continue;
     const c = child.cloneNode(true);
+    if (c.matches('.project')) { c.hidden = false; c.inert = false; c.style.cssText = ''; } // the sheet always lists every project
     stripIds(c);
     body.append(c);
   }

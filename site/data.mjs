@@ -92,6 +92,10 @@ export const PROJECTS = {
   },
 };
 
+// "Twelve", for running text: the number of projects in words, so the copy cannot fall behind the data.
+const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty'];
+export const PROJECT_COUNT = WORDS[Object.keys(PROJECTS).length] ?? String(Object.keys(PROJECTS).length);
+
 export const ROLES = {
   'data-analyst': {
     title: 'Data Analyst & BI',

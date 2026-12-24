@@ -176,3 +176,8 @@ html.js .g-theme {
 @media (prefers-reduced-motion: reduce) {
   body, .g-theme-dot { transition: none; }
 }
+
+/* press */
+.g-theme, .g-pause, .g-close, .g-roles a { transition: scale .24s cubic-bezier(.34, 1.7, .5, 1); }
+:is(.g-theme, .g-pause, .g-close, .g-roles a):is(:active, .is-pressed) { scale: .96; transition: scale .12s ease-out; }
+@media (prefers-reduced-motion: reduce) { .g-theme, .g-pause, .g-close, .g-roles a { transition: none; scale: none !important; } }

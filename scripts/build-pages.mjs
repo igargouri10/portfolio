@@ -3,7 +3,7 @@
 import { readFile, writeFile, mkdir, access } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PROJECTS, ROLES, LINKS, STATUS, PAPERS } from '../site/data.mjs';
+import { PROJECTS, PROJECT_COUNT, ROLES, LINKS, STATUS, PAPERS } from '../site/data.mjs';
 import { DIAGRAMS } from '../site/diagrams.mjs';
 import { diagramSvg, sequenceSvg, erSvg, classSvg } from '../site/diagram-svg.mjs';
 import { slug, initials, clipsFor, mmss } from '../site/clips.mjs';
@@ -108,7 +108,7 @@ export async function buildPages({ root = HERE, out = root, roles = ROLES } = {}
   written.push(await write(join(out, 'gallery', 'index.html'), fill(galleryTpl, {
     description: 'Ismail Gargouri: data quality, data engineering and football data. Walk the gallery and watch a walkthrough of each project.',
     url: `${SITE}/gallery`, image: `${SITE}/og/home.png`,
-    bio: 'Data quality and data engineering, with a football-data thesis behind it. Eleven projects, each with a recorded walkthrough.',
+    bio: `Data quality and data engineering, with a football-data thesis behind it. ${PROJECT_COUNT} projects, each with a recorded walkthrough.`,
     social: socialLinks(), roles: roleLinks, count: String(ids.length).padStart(2, '0'),
     cards: ids.map((id, i) => cardHtml(id, i, ids.length)).join('\n'),
   })));

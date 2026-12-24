@@ -177,3 +177,22 @@ footer .status { border-top: 0; padding-top: 0; margin-top: 12px; }
 .case-sheet .key:hover { background: var(--paper); }
 .case-sheet :focus-visible { outline-color: var(--white); }
 .case-sheet .eject { margin-left: auto; }
+
+/* ---------- interaction motion ---------- */
+.sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.key, .btn, .icon, .topnav button, .sheet-close, .filters button { transition: scale .24s cubic-bezier(.34, 1.7, .5, 1), translate .2s cubic-bezier(.2, .8, .2, 1); }
+:is(.key, .btn, .icon, .topnav button, .sheet-close, .filters button):is(:active, .is-pressed) { scale: .96; transition-duration: .12s, .2s; transition-timing-function: ease-out; }
+
+/* filter the projects by tool */
+#projects { position: relative; isolation: isolate; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 0 0 20px; }
+.filter-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.filters button { font: inherit; font-size: 13px; color: var(--ink-2); background: var(--white); border: 1px solid var(--rule); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+.filters button:hover { border-color: var(--ink); }
+.filters button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.filter-note { margin: 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.filter-note b { font-weight: 600; color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .key, .btn, .icon, .topnav button, .sheet-close, .filters button { transition: none; scale: none !important; }
+}

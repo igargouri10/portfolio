@@ -74,6 +74,32 @@ async function withPage(ctx, options, fn) {
   try { return await fn(page, errors, { warns, requests }); } finally { await context.close(); }
 }
 
+// Reads a value on every frame for `ms`, running `act` first and `again` (optional) at `at` ms. `again` is applied between
+// two reads, so the pair around it shows whether the motion jumped.
+const SAMPLE = async ({ read, act, again, at = 110, ms = 500 }) => {
+  const get = new Function(`return (${read})`), run = (c) => c && new Function(c)();
+  const out = [get()]; let turned = null;
+  run(act);
+  const t0 = performance.now();
+  await new Promise((done) => {
+    const f = () => {
+      const t = performance.now() - t0;
+      if (again && turned === null && t >= at) { const before = get(); run(again); turned = { before, after: get() }; }
+      out.push(get());
+      if (t < ms) requestAnimationFrame(f); else done();
+    };
+    requestAnimationFrame(f);
+  });
+  return { out, turned, first: out[0], last: out.at(-1) };
+};
+const between = (r) => r.out.some((v) => v > Math.min(r.first, r.last) + 0.5 && v < Math.max(r.first, r.last) - 0.5);
+const PHONE = { viewport: { width: 390, height: 844 } };
+const sizes = [DESK, PHONE];
+async function noOverflow(page) {
+  const [w, vw] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+  assert(w <= vw, `scrollWidth ${w} > ${vw}`);
+}
+
 export const checks = [
   ['static chrome works with scripts blocked', async (ctx) => {
     await withPage(ctx, { context: { javaScriptEnabled: false } }, async (page) => {
@@ -404,9 +430,119 @@ export const checks = [
     assert(r.status === 308 && r.headers.get('location') === '/data-analyst', `got ${r.status} ${r.headers.get('location')}`);
     assert((await fetch(`${ctx.url}/data-analyst`)).status === 200, '/data-analyst not served');
   }],
+  ['motion: profile tabs slide by direction, share one underline and turn back without a jump', async (ctx) => {
+    for (const context of sizes) await withPage(ctx, { context }, async (page, errors) => {
+      await page.goto(`${ctx.url}/p/kitchen-guide`, { waitUntil: 'networkidle' });
+      const x = (id) => `document.getElementById('${id}').hidden ? null : document.getElementById('${id}').getBoundingClientRect().left - document.querySelector('.panels').getBoundingClientRect().left`;
+      const click = (id) => `document.getElementById('${id}').click()`;
+      const ink = "new DOMMatrix(getComputedStyle(document.querySelector('.tabs'), '::after').transform).e";
+      const go = await page.evaluate(SAMPLE, { read: x('tab-diagrams'), act: click('t-diagrams') });
+      assert(go.out.some((v) => v > 5), 'forward panel does not enter from the right');
+      assert(Math.abs(go.last) < 0.5, `panel rests at ${go.last}`);
+      const back = await page.evaluate(SAMPLE, { read: x('tab-reels'), act: click('t-reels') });
+      assert(back.out.some((v) => v !== null && v < -5), 'backward panel does not enter from the left');
+      const line = await page.evaluate(SAMPLE, { read: ink, act: click('t-photos') });
+      assert(between(line), 'underline does not slide');
+      await page.evaluate(SAMPLE, { read: ink, act: click('t-reels') });
+      const turn = await page.evaluate(SAMPLE, { read: x('tab-reels'), act: click('t-diagrams'), again: click('t-reels') });
+      assert(turn.turned.before < -5, 'not under way when reversed');
+      assert(Math.abs(turn.turned.before - turn.turned.after) < 1, `jumped from ${turn.turned.before} to ${turn.turned.after}`);
+      assert(Math.abs(turn.last) < 0.5 && await page.locator('#tab-diagrams').isHidden(), 'did not settle on the first tab');
+      await page.locator('#t-reels').focus(); await page.keyboard.press('ArrowRight');
+      assert(await page.locator('#t-diagrams').evaluate((t) => t === document.activeElement && t.getAttribute('aria-selected') === 'true'), 'arrow key does not move the tab');
+      await noOverflow(page);
+      assert(errors.length === 0, `console errors: ${errors.join(' | ')}`);
+    });
+  }],
+  ['motion: reel details grow and collapse, sound icon morphs, index expands', async (ctx) => {
+    for (const context of sizes) await withPage(ctx, { context }, async (page, errors) => {
+      await page.goto(`${ctx.url}/`, { waitUntil: 'load' });
+      await page.locator('.hl button').first().click();
+      await page.waitForFunction(() => Math.abs(document.querySelector('.reel').getBoundingClientRect().top - document.querySelector('#feed').getBoundingClientRect().top) < 1);
+      assert(/^I test data .* Twelve projects,/.test(await page.locator('#profile .bio').textContent()), 'project count in the bio');
+      const h = "document.querySelector('.more-box').getBoundingClientRect().height", act = "document.querySelector('.reel .more').click()";
+      const open = await page.evaluate(SAMPLE, { read: h, act });
+      assert(open.first === 0 && open.last > 40 && between(open), `details went ${open.first} to ${open.last}`);
+      assert(await page.locator('.more').first().getAttribute('aria-expanded') === 'true', 'aria-expanded');
+      const turn = await page.evaluate(SAMPLE, { read: h, act, again: act });
+      assert(Math.abs(turn.turned.before - turn.turned.after) < 1 && turn.last > 40, 'details jumped when reversed');
+      assert(await page.locator('.reel .acts a').first().isVisible(), 'project links hidden by the details');
+      await page.keyboard.press('Escape');
+      const op = "+getComputedStyle(document.querySelector('.reel .r-btn .on')).opacity * 100";
+      const icon = await page.evaluate(SAMPLE, { read: op, act: "document.querySelector('.reel .mute').click()" });
+      assert(icon.first === 0 && icon.last === 100 && between(icon), 'sound icon does not morph');
+      const w = await page.evaluate(SAMPLE, { read: "document.querySelector('#island').getBoundingClientRect().height", act: "document.querySelector('#island').click()" });
+      assert(w.first === 32 && w.last > 200 && between(w), `index went ${w.first} to ${w.last}`);
+      await noOverflow(page);
+      assert(errors.length === 0, `console errors: ${errors.join(' | ')}`);
+    });
+  }],
+  ['motion: filtering projects by tool glides, reverses in place and keeps every link', async (ctx) => {
+    for (const context of sizes) await withPage(ctx, { context, init: NO_WEBGL }, async (page, errors) => {
+      await page.goto(`${ctx.url}/data-analyst`, { waitUntil: 'networkidle' });
+      const total = await page.locator('article.project').count();
+      const last = await page.evaluate(() => { document.querySelectorAll('.filters button')[2].click(); const c = [...document.querySelectorAll('article.project')].filter((x) => !x.hidden && !x.inert); return c.at(-1).dataset.id; });
+      await page.waitForTimeout(500);
+      const some = await page.locator('article.project:visible').count();
+      assert(some > 1 && some < total, `${some} of ${total} left`);
+      assert(await page.locator('.filter-note b').textContent() === String(some), 'visible count');
+      assert((await page.locator('.filters [role=status]').textContent()).startsWith(`${some} of ${total}`), 'announced count');
+      const read = `document.querySelector('article[data-id="${last}"]').getBoundingClientRect().top + scrollY`;
+      const all = "document.querySelectorAll('.filters button')[0].click()", tool = "document.querySelectorAll('.filters button')[2].click()";
+      const turn = await page.evaluate(SAMPLE, { read, act: all, again: tool, ms: 600 });
+      assert(Math.abs(turn.turned.before - turn.first) > 5, 'card did not move');
+      assert(Math.abs(turn.turned.before - turn.turned.after) < 2, `card jumped ${turn.turned.before} to ${turn.turned.after}`);
+      assert(Math.abs(turn.last - turn.first) < 1, 'card did not return');
+      await page.locator('[data-sheet="projects"]').click();
+      assert(await page.locator('dialog[open] article.project:visible').count() === total, 'sheet misses filtered projects');
+      assert(await page.locator('dialog[open] .filters').count() === 0, 'dead filter in the sheet');
+      await noOverflow(page);
+      assert(errors.length === 0, `console errors: ${errors.join(' | ')}`);
+    });
+  }],
+  ['motion: press by pointer and key, magnetic calls to action, spotlight', async (ctx) => {
+    await withPage(ctx, { context: DESK }, async (page) => {
+      await page.goto(`${ctx.url}/`, { waitUntil: 'load' });
+      const btn = page.locator('#profile a.btn').first();
+      const scale = () => btn.evaluate((b) => parseFloat(getComputedStyle(b).scale) || 1);
+      await btn.hover(); await page.mouse.down(); await page.waitForTimeout(200);
+      assert(Math.abs(await scale() - 0.96) < 0.001, `pressed scale ${await scale()}`);
+      await page.mouse.move(5, 5); await page.mouse.up(); await page.waitForTimeout(450);
+      assert(await scale() === 1, 'does not spring back');
+      const resume = page.locator('#profile summary');
+      await resume.focus(); await page.keyboard.down('Enter');
+      assert(await resume.evaluate((b) => b.classList.contains('is-pressed')), 'no press from the keyboard');
+      await page.keyboard.up('Enter'); await page.waitForTimeout(150);
+      assert(!(await resume.evaluate((b) => b.classList.contains('is-pressed'))), 'stays pressed');
+      assert(await page.locator('#profile .menu a').first().isVisible(), 'resume menu did not open');
+      const box = await btn.boundingBox();
+      await page.mouse.move(box.x + box.width - 3, box.y + box.height / 2); await page.waitForTimeout(450);
+      const tx = await btn.evaluate((b) => parseFloat(getComputedStyle(b).translate));
+      assert(tx > 1 && tx <= 5, `lean ${tx}`);
+      assert(await page.evaluate(() => getComputedStyle(document.querySelector('#profile'), '::before').opacity) === '1', 'no spotlight');
+    });
+  }],
+  ['motion: none with reduced motion, everything still works', async (ctx) => {
+    for (const context of sizes) await withPage(ctx, { context: { ...context, reducedMotion: 'reduce' } }, async (page, errors) => {
+      const steps = async (read, act) => { const r = await page.evaluate(SAMPLE, { read, act, ms: 350 }); return new Set(r.out.slice(1)).size; };
+      await page.goto(`${ctx.url}/`, { waitUntil: 'load' });
+      assert(await page.locator('#profile .stats b').first().textContent() === String(IDS.length), 'count not shown at once');
+      assert(await page.locator('.is-magnetic, .has-spot').count() === 0, 'pointer effects are on');
+      await page.locator('.hl button').first().click(); await page.waitForTimeout(900);
+      assert(await steps("document.querySelector('.more-box').getBoundingClientRect().height", "document.querySelector('.reel .more').click()") === 1, 'details move');
+      assert(await steps("document.querySelector('#island').getBoundingClientRect().height", "document.querySelector('#island').click()") === 1, 'index moves');
+      await page.goto(`${ctx.url}/p/kitchen-guide`, { waitUntil: 'load' }); await page.waitForTimeout(200);
+      assert(await steps("document.getElementById('tab-diagrams').getBoundingClientRect().left", "document.getElementById('t-diagrams').click()") === 1, 'panel moves');
+      assert(await steps("getComputedStyle(document.querySelector('.tabs'), '::after').transform", "document.getElementById('t-photos').click()") === 1, 'underline moves');
+      await page.goto(`${ctx.url}/data-engineer`, { waitUntil: 'load' });
+      assert(await steps("[...document.querySelectorAll('article.project')].map((c) => c.hidden ? '' : c.getBoundingClientRect().top).join()", "document.querySelectorAll('.filters button')[2].click()") === 1, 'filtered cards move');
+      assert(errors.length === 0, `console errors: ${errors.join(' | ')}`);
+    });
+  }],
 ];
 
-export async function run(list = checks) {
+// CHECK=motion runs only the checks whose name contains it.
+export async function run(list = checks.filter(([name]) => name.includes(process.env.CHECK || ''))) {
   const server = await startServer({ port: 0 });
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   let failed = 0;
