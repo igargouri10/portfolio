@@ -13,8 +13,8 @@ export const PROJECTS = {
     title: 'Data-quality testing for an ELT pipeline', repo: 'football-analytics-platform',
     video: 'walkthroughs/football-elt.mp4', poster: 'walkthroughs/football-elt.jpg',
     paper: 'https://arxiv.org/abs/2605.20500',
-    text: 'Multi-layer tests on a football-data ELT pipeline, with manual and LLM-generated semantic checks. Caught 16 of 16 injected anomalies; the baseline tests caught 7. Published at ICSEng 2026.',
-    results: 'Caught 16 of 16 injected anomalies; baseline 7 of 16',
+    text: 'Multi-layer tests on a football-data ELT pipeline, with manual and LLM-generated semantic checks. The baseline tests caught 7 of 16 injected anomalies. Expanded manual tests caught all 16, and so did manual plus LLM-generated tests. Published at ICSEng 2026.',
+    results: 'Injected anomalies caught: baseline 7 of 16; expanded manual 16; manual plus LLM 16',
     stack: ['Airflow', 'dbt', 'DuckDB', 'Snowflake', 'Amazon S3', 'GPT-4.1-mini'],
   },
   lakehouse: {

@@ -46,7 +46,7 @@ const CINEMATIC = {
       stops: [stop(0, 760, 470, 576, [2, -4], [0.6, 0.6]), stop(4, 820, 520, 440, [-2, 3], [0.65, 0.65])] },
     { title: 'Six injected errors', start: 29.5, end: 41, caption: 'Manual tests pass and the six errors go unnoticed. With AI-generated tests added, the same data is flagged in red.',
       stops: [stop(0, 330, 300, 500, [3, -4], [0.45, 0.5]), stop(6, 920, 300, 500, [-3, 4], [0.55, 0.5])] },
-    { title: '16 of 16 caught', start: 41, end: 53, caption: 'Across all 16 injected errors, manual plus AI-generated tests caught all 16.',
+    { title: '16 of 16 caught', start: 41, end: 53, caption: 'Across all 16 injected errors, manual plus AI-generated tests caught all 16. So did an expanded set of manual tests.',
       stat: { n: 16, suffix: '/16', label: 'anomalies caught' },
       stops: [stop(0, 640, 300, 576, [2, 3]), stop(6, 700, 330, 420, [-2, -3], [0.5, 0.45])] },
   ],
