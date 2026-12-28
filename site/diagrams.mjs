@@ -12,7 +12,7 @@ export const DIAGRAMS = {
     ['Orchestrate', ['Airflow', 'Amazon S3']],
     ['Warehouse', ['DuckDB', 'Snowflake']],
     ['Test layers', ['dbt tests', 'LLM semantic checks (GPT-4.1-mini)']],
-    ['Result', ['16 of 16 injected anomalies caught']],
+    ['Result', ['Baseline 7/16, expanded 16/16, with LLM 16/16']],
   ] },
   lifestyle: { kind: 'Learning loop', layers: [
     ['Simulator', ['Gymnasium 60-day person']],
