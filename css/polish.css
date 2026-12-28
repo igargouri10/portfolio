@@ -1,0 +1,118 @@
+/* Micro-interactions layer. Progressive enhancement over site.css — additive only.
+   Matches the Ferro paper palette (monochrome, restrained; no glows). Every motion
+   is gated on (prefers-reduced-motion: no-preference) via .motion-ok on <html>,
+   set by js/polish.js, so reduced-motion users get the plain site. */
+
+/* 1. Button press — tactile scale-down on any actionable control. */
+.motion-ok .btn,
+.motion-ok .key,
+.motion-ok .topnav button,
+.motion-ok .icon,
+.motion-ok .sheet-close,
+.motion-ok .contact-links a,
+.motion-ok .polish-chip {
+  transition: transform .12s cubic-bezier(.2, .7, .2, 1), background-color .18s ease, box-shadow .2s ease;
+}
+.motion-ok .btn:active,
+.motion-ok .key:active,
+.motion-ok .topnav button:active,
+.motion-ok .icon:active,
+.motion-ok .sheet-close:active,
+.motion-ok .contact-links a:active,
+.motion-ok .polish-chip:active { transform: scale(.94); }
+
+/* 2. Tab indicator — a pill that slides under the hovered/focused nav button. */
+.topnav { position: relative; }
+.tab-ind {
+  position: absolute; left: 0; top: 0; height: 100%; border-radius: 999px;
+  background: rgba(9, 9, 10, .06); opacity: 0; pointer-events: none; z-index: 0;
+  transform: translateX(0); width: 0;
+}
+.motion-ok .tab-ind { transition: transform .28s cubic-bezier(.2, .8, .2, 1), width .28s cubic-bezier(.2, .8, .2, 1), opacity .2s ease; }
+.topnav button { position: relative; z-index: 1; }
+
+/* 3. Number counter — tabular figures so the count-up does not jitter. */
+.caption.num, .card-num { font-variant-numeric: tabular-nums; }
+
+/* 4. Expanding cards — lift + emphasis when a project card is opened. */
+.motion-ok .project { transition: box-shadow .3s ease, transform .3s cubic-bezier(.2, .8, .2, 1); }
+.project.is-open { box-shadow: 0 16px 48px rgba(9, 9, 10, .14); border-radius: var(--radius, 16px); }
+#projects.has-open .project:not(.is-open) { opacity: .5; }
+.motion-ok #projects .project { transition: box-shadow .3s ease, transform .3s cubic-bezier(.2, .8, .2, 1), opacity .3s ease; }
+.project .poster, .project h3 { cursor: pointer; }
+
+/* 5. Magnetic buttons — js writes the translate; this just smooths the return. */
+.motion-ok .magnetic { transition: transform .25s cubic-bezier(.2, .8, .2, 1); will-change: transform; }
+
+/* 6. Mouse spotlight — a soft paper highlight tracking the cursor over the intro. */
+.intro { position: relative; isolation: isolate; }
+.intro .spotlight {
+  position: absolute; inset: -8px; z-index: -1; pointer-events: none; opacity: 0;
+  border-radius: var(--radius, 16px);
+  background: radial-gradient(240px circle at var(--sx, 50%) var(--sy, 50%), rgba(9, 9, 10, .07), transparent 62%);
+}
+.motion-ok .intro .spotlight { transition: opacity .3s ease; }
+.motion-ok .intro:hover .spotlight { opacity: 1; }
+
+/* 7. Icon morphing — the CV button grows a tray-to-arrow download glyph on hover. */
+.key .morph { display: inline-block; width: 14px; height: 14px; margin-left: 8px; }
+.key .morph path, .key .morph line { stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.motion-ok .key .morph .arm { transition: transform .3s cubic-bezier(.2, .8, .2, 1); transform-origin: 50% 55%; }
+.motion-ok .key:hover .morph .arm { transform: translateY(2px); }
+.motion-ok .key .morph .tray { transition: transform .3s ease; }
+.motion-ok .key:hover .morph .tray { transform: translateY(1px); }
+
+/* 8. Expanding buttons — project link buttons reveal a direction arrow on hover. */
+.btn { position: relative; display: inline-flex; align-items: center; overflow: hidden; }
+.btn::after {
+  content: "\2192"; display: inline-block; max-width: 0; opacity: 0; margin-left: 0;
+  transform: translateX(-4px); white-space: nowrap;
+}
+.motion-ok .btn::after { transition: max-width .25s ease, opacity .2s ease, transform .25s cubic-bezier(.2, .8, .2, 1), margin-left .25s ease; }
+.btn:hover::after, .btn:focus-visible::after { max-width: 1.4em; opacity: 1; margin-left: .4em; transform: translateX(0); }
+
+/* 9. Slide direction — sheets enter from the side of the nav button that opened them. */
+@keyframes sheet-from-left { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@keyframes sheet-from-right { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes sheet-from-up { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: none; } }
+.motion-ok html[data-sheet-from="left"] dialog.sheet[open] { animation: sheet-from-left .3s cubic-bezier(.2, .8, .2, 1); }
+.motion-ok html[data-sheet-from="right"] dialog.sheet[open] { animation: sheet-from-right .3s cubic-bezier(.2, .8, .2, 1); }
+.motion-ok html[data-sheet-from="up"] dialog.sheet[open] { animation: sheet-from-up .3s cubic-bezier(.2, .8, .2, 1); }
+
+/* 10 + 11. Sort control and drag handles. */
+.polish-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 20px; }
+.polish-bar .polish-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted, #4C4C50); margin-right: 2px; }
+.polish-chip {
+  font: inherit; font-size: 13px; font-weight: 600; background: var(--white, #FFFFFF); border: 1px solid var(--rule, #DCDAD6);
+  color: var(--ink-2, #202023); padding: 6px 12px; border-radius: 999px; cursor: pointer;
+}
+.polish-chip:hover { background: rgba(9, 9, 10, .04); color: var(--ink, #09090A); }
+.polish-chip[aria-pressed="true"] { background: var(--ink, #09090A); color: var(--white, #FFFFFF); border-color: var(--ink, #09090A); }
+#projects .project[data-draggable] { cursor: grab; }
+.project.dragging { opacity: .55; cursor: grabbing; }
+#projects.dnd-on .project { user-select: none; }
+
+/* 12. Interruptible animations are driven by the Web Animations API in js/polish.js;
+   no extra CSS — the point is that a running animation can be cancelled and re-aimed. */
+
+/* 13. Animated undo — a chip that slides up after a reorder and animates items back. */
+.polish-undo {
+  position: fixed; left: 50%; bottom: 20px; z-index: 50; display: flex; gap: 12px; align-items: center;
+  background: var(--ink, #09090A); color: var(--white, #FFFFFF); padding: 10px 10px 10px 16px; border-radius: 999px;
+  box-shadow: 0 12px 34px rgba(9, 9, 10, .22); opacity: 0; pointer-events: none;
+  transform: translateX(-50%) translateY(14px); font-size: 14px; font-weight: 500;
+}
+.motion-ok .polish-undo { transition: opacity .25s ease, transform .25s cubic-bezier(.2, .8, .2, 1); }
+.polish-undo.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+.polish-undo button {
+  font: inherit; font-weight: 600; background: var(--white, #FFFFFF); color: var(--ink, #09090A); border: 0;
+  padding: 6px 14px; border-radius: 999px; cursor: pointer;
+}
+.polish-undo button:hover { background: var(--paper, #F2F1EE); }
+
+/* Safety: if js never runs, nothing above with .motion-ok applies, and the plain
+   base styles in site.css stand. Hard reduced-motion fallback regardless of js: */
+@media (prefers-reduced-motion: reduce) {
+  .intro .spotlight { display: none; }
+  .btn::after { display: none; }
+}
